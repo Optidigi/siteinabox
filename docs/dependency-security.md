@@ -148,3 +148,7 @@ and enrolled advisory fact are removed (issue #140). No exception, deadline or
 policy rule changes.
 
 Primary source: [GHSA-gcqx-w48m-w2h4](https://github.com/advisories/GHSA-gcqx-w48m-w2h4).
+
+The landing image's `libexpat` pin moves from 2.10.0-r0 to 2.11.0-r0. Alpine 3.24
+no longer serves 2.10.0-r0, so the image failed to build. The replacement is
+later than the 2.10.0-r0 security fix recorded on 2026-11-04.
