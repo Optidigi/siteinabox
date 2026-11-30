@@ -44,11 +44,11 @@
     {
       "id": "selected:next",
       "kind": "npm-version",
-      "url": "https://registry.npmjs.org/next/16.4.3",
+      "url": "https://registry.npmjs.org/next/16.4.6",
       "selected": true,
       "role": "pin",
-      "sha256": "11c20966de39eae3229c1905dfa0afa8463bd6e9975d8dd9c1957d364f240fd7",
-      "securityHash": "11c20966de39eae3229c1905dfa0afa8463bd6e9975d8dd9c1957d364f240fd7"
+      "sha256": "773cf6fbab4e10c2adf28ad9335d03f886ed232ea3d12ffe2307b73d438c6884",
+      "securityHash": "773cf6fbab4e10c2adf28ad9335d03f886ed232ea3d12ffe2307b73d438c6884"
     },
     {
       "id": "selected:react",
@@ -239,14 +239,6 @@
       "securityHash": "471802c4f58f51dfa7deb6ddade906ff36c2c0ce2ae8ab2e851bfe2221eccc40"
     },
     {
-      "id": "GHSA-gcqx-w48m-w2h4",
-      "url": "https://api.github.com/advisories/GHSA-gcqx-w48m-w2h4",
-      "kind": "github-advisory",
-      "role": "advisory",
-      "sha256": "7831f198890e4f702c2a869bb8ca82a6b59a424a7aa0b16e5fe3883a2841f169",
-      "securityHash": "f1b6c84d6626eccf7e17913e08ae250b3ee1d42255899f92464cc79956c2bee9"
-    },
-    {
       "id": "GHSA-846f-f764-76mx",
       "url": "https://api.github.com/advisories/GHSA-846f-f764-76mx",
       "kind": "github-advisory",
@@ -324,11 +316,11 @@
     {
       "package": "next",
       "manifest": "apps/cms/package.json",
-      "specifier": "16.4.3",
-      "version": "16.4.3",
-      "minimumQualifiedVersion": "16.4.2",
+      "specifier": "16.4.6",
+      "version": "16.4.6",
+      "minimumQualifiedVersion": "16.4.5",
       "lockedVersions": [
-        "16.4.3"
+        "16.4.6"
       ],
       "sources": [
         "selected:next"
@@ -493,68 +485,6 @@
     }
   ],
   "findings": [
-    {
-      "scope": "full",
-      "id": "GHSA-gcqx-w48m-w2h4",
-      "package": "deepmerge",
-      "version": "4.3.1",
-      "severity": "low",
-      "paths": [
-        "apps__cms>@payloadcms/db-postgres>@payloadcms/drizzle>payload>deepmerge",
-        "apps__cms>@payloadcms/db-postgres>payload>deepmerge",
-        "apps__cms>@payloadcms/next>@payloadcms/graphql>payload>deepmerge",
-        "apps__cms>@payloadcms/next>@payloadcms/ui>payload>deepmerge",
-        "apps__cms>@payloadcms/next>payload>deepmerge",
-        "apps__cms>@payloadcms/plugin-multi-tenant>@payloadcms/ui>payload>deepmerge",
-        "apps__cms>@payloadcms/plugin-multi-tenant>payload>deepmerge",
-        "apps__cms>@payloadcms/richtext-lexical>@payloadcms/next>@payloadcms/graphql>payload>deepmerge",
-        "apps__cms>@payloadcms/richtext-lexical>@payloadcms/next>@payloadcms/ui>payload>deepmerge",
-        "apps__cms>@payloadcms/richtext-lexical>@payloadcms/next>payload>deepmerge",
-        "apps__cms>@payloadcms/richtext-lexical>@payloadcms/ui>payload>deepmerge",
-        "apps__cms>@payloadcms/richtext-lexical>payload>deepmerge",
-        "apps__cms>payload>deepmerge"
-      ],
-      "state": "under_investigation",
-      "reason": "Fresh complete audit enumerates Payload deepmerge 4.3.1 at every retained consumer path. Primary GHSA marks the version affected with no published fix. Library behavior is reproduced, but configured Siteinabox authorization/tenant exposure is not proved. Low severity and absent remediation grant no waiver.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-10-28T16:40:34.876Z",
-      "deadline": "2027-01-26T16:40:34.876Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/140",
-      "sources": [
-        "GHSA-gcqx-w48m-w2h4"
-      ]
-    },
-    {
-      "scope": "production",
-      "id": "GHSA-gcqx-w48m-w2h4",
-      "package": "deepmerge",
-      "version": "4.3.1",
-      "severity": "low",
-      "paths": [
-        "apps__cms>@payloadcms/db-postgres>@payloadcms/drizzle>payload>deepmerge",
-        "apps__cms>@payloadcms/db-postgres>payload>deepmerge",
-        "apps__cms>@payloadcms/next>@payloadcms/graphql>payload>deepmerge",
-        "apps__cms>@payloadcms/next>@payloadcms/ui>payload>deepmerge",
-        "apps__cms>@payloadcms/next>payload>deepmerge",
-        "apps__cms>@payloadcms/plugin-multi-tenant>@payloadcms/ui>payload>deepmerge",
-        "apps__cms>@payloadcms/plugin-multi-tenant>payload>deepmerge",
-        "apps__cms>@payloadcms/richtext-lexical>@payloadcms/next>@payloadcms/graphql>payload>deepmerge",
-        "apps__cms>@payloadcms/richtext-lexical>@payloadcms/next>@payloadcms/ui>payload>deepmerge",
-        "apps__cms>@payloadcms/richtext-lexical>@payloadcms/next>payload>deepmerge",
-        "apps__cms>@payloadcms/richtext-lexical>@payloadcms/ui>payload>deepmerge",
-        "apps__cms>@payloadcms/richtext-lexical>payload>deepmerge",
-        "apps__cms>payload>deepmerge"
-      ],
-      "state": "under_investigation",
-      "reason": "Fresh complete audit enumerates Payload deepmerge 4.3.1 at every retained consumer path. Primary GHSA marks the version affected with no published fix. Library behavior is reproduced, but configured Siteinabox authorization/tenant exposure is not proved. Low severity and absent remediation grant no waiver.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-10-28T16:40:34.876Z",
-      "deadline": "2027-01-26T16:40:34.876Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/140",
-      "sources": [
-        "GHSA-gcqx-w48m-w2h4"
-      ]
-    },
     {
       "scope": "image:exchange-worker",
       "id": "CVE-2024-56433",

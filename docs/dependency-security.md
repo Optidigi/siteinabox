@@ -133,3 +133,18 @@ existing deadlines remain applicable. No high-severity waiver or policy rule
 change is introduced. Inventory CI success and release-risk readiness are
 separate checks; publication remains blocked until the current assessment is
 on main and fresh admission validates the selected archive.
+
+## Next.js update and withdrawn deepmerge advisory on 2026-11-30
+
+Fresh audits enumerate seven moderate Next.js advisories against 16.4.3
+(GHSA-7qx7-33qx-rqx2, GHSA-f3mh-rxg3-f5g2, GHSA-mfr8-8qww-v76h,
+GHSA-pc58-hwjq-p385, GHSA-rhh4-g77r-r9qj, GHSA-vc7v-qv4w-wrv8 and
+GHSA-vvgp-ww4w-46vf). All are fixed from 16.4.5. The CMS now pins 16.4.6 and the
+qualified floor is 16.4.5; no disposition is recorded for them.
+
+GitHub withdrew GHSA-gcqx-w48m-w2h4 on 2026-11-16 as not describing a security
+vulnerability, and audits no longer enumerate it. Its two source dispositions
+and enrolled advisory fact are removed (issue #140). No exception, deadline or
+policy rule changes.
+
+Primary source: [GHSA-gcqx-w48m-w2h4](https://github.com/advisories/GHSA-gcqx-w48m-w2h4).
