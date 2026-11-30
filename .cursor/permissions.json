@@ -1,9 +1,7 @@
 {
   "mcpAllowlist": [
     "better-auth:*",
-    "context7:*",
-    "github:*",
-    "sequential-thinking:*"
+    "github:*"
   ],
   "autoRun": {
     "block_instructions": [

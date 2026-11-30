@@ -22,9 +22,8 @@ pnpm mcp:sync
 pnpm mcp:check
 ```
 
-The policy registry declares `shadcn`, `postgres`, `github`, `context7`,
-`better-auth`, `cloudflare-api`, `docker`, `openprovider`,
-`sequential-thinking`, and `posthog`.
+The policy registry declares `shadcn`, `postgres`, `github`,
+`better-auth`, `cloudflare-api`, `docker`, `openprovider`, and `posthog`.
 A declaration proves policy, not startup, authentication, or effective runtime
 permission. Inspect the generated target and the server's advertised tools
 before relying on it.
@@ -41,8 +40,7 @@ at the repository root; a T3/OpenCode session outside it needs the same
 copy.
 
 Cursor receives the same enabled Codex MCP set (`better-auth`, `cloudflare-api`,
-`context7`, `github`, `openprovider`, `posthog`, `sequential-thinking`,
-`shadcn`). Cursor cannot encode Codex `default_tools_approval_mode` or
+`github`, `openprovider`, `posthog`, `shadcn`). Cursor cannot encode Codex `default_tools_approval_mode` or
 `enabled = false` in `mcp.json`, so prompt-mode servers stay off the generated
 `mcpAllowlist` and rely on Auto-review plus `autoRun.block_instructions` in
 `.cursor/permissions.json`. That is best-effort parity, not identical
@@ -88,7 +86,7 @@ sandbox and approval policy instead.
   require explicit approval.
 - Use the matching MCP when current material evidence lives in that system:
   Better Auth for authentication behavior, shadcn for primitive discovery,
-  Context7 for versioned library documentation, GitHub for hosted repository
+  GitHub for hosted repository
   state, PostgreSQL for approved database inspection, Cloudflare, Openprovider,
   and PostHog for approved provider investigation, and Docker for container
   inspection.
