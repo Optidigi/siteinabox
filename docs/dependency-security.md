@@ -159,6 +159,8 @@ Fixed in the images, with no disposition recorded:
 
 - CMS and renderer: `libcrypto3` and `libssl3` pinned to 3.5.9-r1 (CVE-2026-88822,
   CVE-2026-88823, CVE-2026-95691, CVE-2026-95692, CVE-2026-107496).
+- CMS and renderer: `zlib` pinned to 1.4-r0 (CVE-2026-4738); its two dispositions are
+  removed (issue #167).
 - cloudflared: OpenTelemetry Go moves from 1.45.0 to 1.47.0 in the derived module
   graph (CVE-2026-128085).
 
