@@ -152,6 +152,7 @@ import * as migration_20261026_185822_microsoft_mail_paid_orders from './2026102
 import * as migration_20261026_190140_mail_workspace_defaults from './20261026_190140_mail_workspace_defaults';
 import * as migration_20261029_224217_external_mail_payment_authorization from './20261029_224217_external_mail_payment_authorization';
 import * as migration_20261113_175014_mail_sign_in_policy from './20261113_175014_mail_sign_in_policy';
+import * as migration_20261130_134834_payload_3_94_identifiers from './20261130_134834_payload_3_94_identifiers';
 
 export const migrations = [
   {
@@ -922,6 +923,11 @@ export const migrations = [
   {
     up: migration_20261113_175014_mail_sign_in_policy.up,
     down: migration_20261113_175014_mail_sign_in_policy.down,
-    name: '20261113_175014_mail_sign_in_policy'
+    name: '20261113_175014_mail_sign_in_policy',
+  },
+  {
+    up: migration_20261130_134834_payload_3_94_identifiers.up,
+    down: migration_20261130_134834_payload_3_94_identifiers.down,
+    name: '20261130_134834_payload_3_94_identifiers'
   },
 ];

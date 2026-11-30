@@ -71,29 +71,29 @@
     {
       "id": "selected:payload",
       "kind": "npm-version",
-      "url": "https://registry.npmjs.org/payload/3.92.1",
+      "url": "https://registry.npmjs.org/payload/3.94.2",
       "selected": true,
       "role": "pin",
-      "sha256": "ab282b17a67e1f2a007e3d09423dd2c57f1ba4722f4cc12d58dae6f8641c2795",
-      "securityHash": "ab282b17a67e1f2a007e3d09423dd2c57f1ba4722f4cc12d58dae6f8641c2795"
+      "sha256": "84d6ccca189f09251721f67e885e76e3c621eb6c830d11118614e15f8a02da51",
+      "securityHash": "84d6ccca189f09251721f67e885e76e3c621eb6c830d11118614e15f8a02da51"
     },
     {
       "id": "selected:@payloadcms/next",
       "kind": "npm-version",
-      "url": "https://registry.npmjs.org/%40payloadcms%2Fnext/3.92.1",
+      "url": "https://registry.npmjs.org/%40payloadcms%2Fnext/3.94.2",
       "selected": true,
       "role": "pin",
-      "sha256": "e000d62e5b155939b9ddf7bc705bd349f4946b19fff08c7398137aa782c59e77",
-      "securityHash": "e000d62e5b155939b9ddf7bc705bd349f4946b19fff08c7398137aa782c59e77"
+      "sha256": "c7a7b0fcc585635b256fad5580af5c27a9ebfc7c87213105ffed416ec63500b0",
+      "securityHash": "c7a7b0fcc585635b256fad5580af5c27a9ebfc7c87213105ffed416ec63500b0"
     },
     {
       "id": "selected:@payloadcms/db-postgres",
       "kind": "npm-version",
-      "url": "https://registry.npmjs.org/%40payloadcms%2Fdb-postgres/3.92.1",
+      "url": "https://registry.npmjs.org/%40payloadcms%2Fdb-postgres/3.94.2",
       "selected": true,
       "role": "pin",
-      "sha256": "4bcf01ada1766ed7f45205939801bf2e11e4ffc77677d5941e8fd6458af67bf9",
-      "securityHash": "4bcf01ada1766ed7f45205939801bf2e11e4ffc77677d5941e8fd6458af67bf9"
+      "sha256": "f45375f6ea6635f691c4d663950d6bed65f854b83b7b62778775fdb134d05d1c",
+      "securityHash": "f45375f6ea6635f691c4d663950d6bed65f854b83b7b62778775fdb134d05d1c"
     },
     {
       "id": "selected:better-auth",
@@ -355,11 +355,11 @@
     {
       "package": "payload",
       "manifest": "apps/cms/package.json",
-      "specifier": "3.92.1",
-      "version": "3.92.1",
-      "minimumQualifiedVersion": "3.91.0",
+      "specifier": "3.94.2",
+      "version": "3.94.2",
+      "minimumQualifiedVersion": "3.94.2",
       "lockedVersions": [
-        "3.92.1"
+        "3.94.2"
       ],
       "sources": [
         "selected:payload"
@@ -368,11 +368,11 @@
     {
       "package": "@payloadcms/next",
       "manifest": "apps/cms/package.json",
-      "specifier": "3.92.1",
-      "version": "3.92.1",
-      "minimumQualifiedVersion": "3.91.0",
+      "specifier": "3.94.2",
+      "version": "3.94.2",
+      "minimumQualifiedVersion": "3.94.2",
       "lockedVersions": [
-        "3.92.1"
+        "3.94.2"
       ],
       "sources": [
         "selected:@payloadcms/next"
@@ -381,11 +381,11 @@
     {
       "package": "@payloadcms/db-postgres",
       "manifest": "apps/cms/package.json",
-      "specifier": "3.92.1",
-      "version": "3.92.1",
-      "minimumQualifiedVersion": "3.91.0",
+      "specifier": "3.94.2",
+      "version": "3.94.2",
+      "minimumQualifiedVersion": "3.94.2",
       "lockedVersions": [
-        "3.92.1"
+        "3.94.2"
       ],
       "sources": [
         "selected:@payloadcms/db-postgres"
