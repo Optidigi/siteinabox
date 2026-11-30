@@ -5,8 +5,9 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 // targets and ON DELETE rules stay as they are. Postgres had truncated the old
 // names to 63 characters, and truncates them the same way here.
 //
-// Hand-written migrations differ from the generator's JSON snapshot, so review
-// any later generated change to these keys before committing it:
+// Hand-written migrations differ from the generator's JSON snapshot on many
+// foreign keys, mostly in ON DELETE rules. Review every later generated foreign
+// key change before committing it. The cases this upgrade ran into:
 // - appointment_notification_deliveries.appointment_id and
 //   appointment_calendar_events.connection_id keep their short hand-written
 //   names with ON DELETE CASCADE. They are not renamed here.

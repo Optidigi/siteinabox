@@ -188,7 +188,9 @@ moves the runtime pin and base images.
 
 Payload 3.94.1 shortens Postgres identifiers over 63 characters, so migration
 `20261130_134834_payload_3_94_identifiers` renames 21 foreign keys. No table,
-column, row or delete rule changes; its down migration restores the old names.
-Hand-written migrations differ from the generated snapshot for four foreign
-keys (see the migration header). Review later generated changes to them. No
-exception, deadline or policy rule changes.
+column, row or delete rule changes.
+Hand-written migrations differ from the generated snapshot on many foreign keys,
+mostly in delete rules; the migration header lists only the four this upgrade ran
+into. Review every later generated foreign key change. The production image runs
+migrations forward only, so rolling back to the previous image keeps the new
+names. No exception, deadline or policy rule changes.
