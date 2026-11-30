@@ -687,46 +687,6 @@
     },
     {
       "scope": "image:exchange-worker",
-      "id": "CVE-2026-40228",
-      "package": "libsystemd0",
-      "version": "255.4-1ubuntu8.18",
-      "severity": "low",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "e6cbc68e531af999099b316eb09ad771647fbd2e6e03fc599c657372e943e943",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libsystemd0 255.4-1ubuntu8.18 with CVE-2026-40228. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-11-10T19:15:50.358Z",
-      "deadline": "2027-02-08T19:15:50.358Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-40228",
-      "package": "libudev1",
-      "version": "255.4-1ubuntu8.18",
-      "severity": "low",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "e6cbc68e531af999099b316eb09ad771647fbd2e6e03fc599c657372e943e943",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libudev1 255.4-1ubuntu8.18 with CVE-2026-40228. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-11-10T19:15:50.358Z",
-      "deadline": "2027-02-08T19:15:50.358Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
       "id": "CVE-2026-67693",
       "package": "libgnutls30t64",
       "version": "3.8.3-1.1ubuntu3.6",
@@ -754,11 +714,11 @@
       "paths": [
         "os-packages"
       ],
-      "factsHash": "0fe885899a391926b246c9ff56271120d4a251ae9b0d9a6995136543fce3295f",
+      "factsHash": "52c255c50aade663e0f9e587ab0057b3f4968c16e4b38d30a7f1b06758b4d620",
       "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libgnutls30t64 3.8.3-1.1ubuntu3.6 with CVE-2026-88647. Retained for owned remediation; no absence-of-exploitability claim.",
+      "reason": "Re-reviewed after advisory data changed for libgnutls30t64 3.8.3-1.1ubuntu3.6 (CVE-2026-88647). Severity unchanged; scanner reports no fixed Ubuntu package; not in the known-exploited catalog. Deadline not extended; no absence-of-exploitability claim.",
       "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-11-10T19:15:50.358Z",
+      "reviewedAt": "2026-11-30T15:30:45.419Z",
       "deadline": "2026-12-10T19:15:50.358Z",
       "issue": "https://github.com/Optidigi/siteinabox/issues/136",
       "sources": [
@@ -774,11 +734,11 @@
       "paths": [
         "os-packages"
       ],
-      "factsHash": "0fe885899a391926b246c9ff56271120d4a251ae9b0d9a6995136543fce3295f",
+      "factsHash": "40af9591d8df321f209292530328ae72745b44fbeaca34be0b885cc58b780fe9",
       "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libgnutls30t64 3.8.3-1.1ubuntu3.6 with CVE-2026-88648. Retained for owned remediation; no absence-of-exploitability claim.",
+      "reason": "Re-reviewed after advisory data changed for libgnutls30t64 3.8.3-1.1ubuntu3.6 (CVE-2026-88648). Severity unchanged; scanner reports no fixed Ubuntu package; not in the known-exploited catalog. Deadline not extended; no absence-of-exploitability claim.",
       "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-11-10T19:15:50.358Z",
+      "reviewedAt": "2026-11-30T15:30:45.419Z",
       "deadline": "2026-12-10T19:15:50.358Z",
       "issue": "https://github.com/Optidigi/siteinabox/issues/136",
       "sources": [
@@ -794,11 +754,11 @@
       "paths": [
         "os-packages"
       ],
-      "factsHash": "0fe885899a391926b246c9ff56271120d4a251ae9b0d9a6995136543fce3295f",
+      "factsHash": "52c255c50aade663e0f9e587ab0057b3f4968c16e4b38d30a7f1b06758b4d620",
       "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libgnutls30t64 3.8.3-1.1ubuntu3.6 with CVE-2026-95184. Retained for owned remediation; no absence-of-exploitability claim.",
+      "reason": "Re-reviewed after advisory data changed for libgnutls30t64 3.8.3-1.1ubuntu3.6 (CVE-2026-95184). Severity unchanged; scanner reports no fixed Ubuntu package; not in the known-exploited catalog. Deadline not extended; no absence-of-exploitability claim.",
       "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-11-10T19:15:50.358Z",
+      "reviewedAt": "2026-11-30T15:30:45.419Z",
       "deadline": "2026-12-10T19:15:50.358Z",
       "issue": "https://github.com/Optidigi/siteinabox/issues/136",
       "sources": [
@@ -814,11 +774,11 @@
       "paths": [
         "os-packages"
       ],
-      "factsHash": "0fe885899a391926b246c9ff56271120d4a251ae9b0d9a6995136543fce3295f",
+      "factsHash": "88457bc27bb74bbdb59989deebac72bb7d6dc97ff4c0b28bab965f920e9011b1",
       "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libgnutls30t64 3.8.3-1.1ubuntu3.6 with CVE-2026-95210. Retained for owned remediation; no absence-of-exploitability claim.",
+      "reason": "Re-reviewed after advisory data changed for libgnutls30t64 3.8.3-1.1ubuntu3.6 (CVE-2026-95210). Severity unchanged; scanner reports no fixed Ubuntu package; not in the known-exploited catalog. Deadline not extended; no absence-of-exploitability claim.",
       "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-11-10T19:15:50.358Z",
+      "reviewedAt": "2026-11-30T15:30:45.419Z",
       "deadline": "2026-12-10T19:15:50.358Z",
       "issue": "https://github.com/Optidigi/siteinabox/issues/136",
       "sources": [
@@ -847,86 +807,6 @@
     },
     {
       "scope": "image:exchange-worker",
-      "id": "CVE-2026-107778",
-      "package": "libgssapi-krb5-2",
-      "version": "1.20.1-6ubuntu2.10",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "40af9591d8df321f209292530328ae72745b44fbeaca34be0b885cc58b780fe9",
-      "state": "under_investigation",
-      "reason": "New 2026-11-10 exact-image scanner finding in libgssapi-krb5-2 1.20.1-6ubuntu2.10 (CVE-2026-107778). Retained for base-image refresh/remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-11-10T19:15:50.358Z",
-      "deadline": "2026-12-10T19:15:50.358Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/168",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-107778",
-      "package": "libk5crypto3",
-      "version": "1.20.1-6ubuntu2.10",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "40af9591d8df321f209292530328ae72745b44fbeaca34be0b885cc58b780fe9",
-      "state": "under_investigation",
-      "reason": "New 2026-11-10 exact-image scanner finding in libk5crypto3 1.20.1-6ubuntu2.10 (CVE-2026-107778). Retained for base-image refresh/remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-11-10T19:15:50.358Z",
-      "deadline": "2026-12-10T19:15:50.358Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/168",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-107778",
-      "package": "libkrb5-3",
-      "version": "1.20.1-6ubuntu2.10",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "40af9591d8df321f209292530328ae72745b44fbeaca34be0b885cc58b780fe9",
-      "state": "under_investigation",
-      "reason": "New 2026-11-10 exact-image scanner finding in libkrb5-3 1.20.1-6ubuntu2.10 (CVE-2026-107778). Retained for base-image refresh/remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-11-10T19:15:50.358Z",
-      "deadline": "2026-12-10T19:15:50.358Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/168",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-107778",
-      "package": "libkrb5support0",
-      "version": "1.20.1-6ubuntu2.10",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "40af9591d8df321f209292530328ae72745b44fbeaca34be0b885cc58b780fe9",
-      "state": "under_investigation",
-      "reason": "New 2026-11-10 exact-image scanner finding in libkrb5support0 1.20.1-6ubuntu2.10 (CVE-2026-107778). Retained for base-image refresh/remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-11-10T19:15:50.358Z",
-      "deadline": "2026-12-10T19:15:50.358Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/168",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
       "id": "CVE-2026-76642",
       "package": "bsdutils",
       "version": "1:2.39.3-9ubuntu6.6",
@@ -934,11 +814,11 @@
       "paths": [
         "os-packages"
       ],
-      "factsHash": "f9d942099e62f64404f6e4b2466320784da08a468decf2efe8d35b0261f8562d",
+      "factsHash": "52783e5f5a3be4142c2f9db8118b2398c44c53e2c8305ca8309fcef351e4b004",
       "state": "under_investigation",
-      "reason": "New 2026-11-10 exact-image scanner finding in bsdutils 1:2.39.3-9ubuntu6.6 (CVE-2026-76642). Retained for base-image refresh/remediation; no absence-of-exploitability claim.",
+      "reason": "Re-reviewed after advisory data changed for bsdutils 1:2.39.3-9ubuntu6.6 (CVE-2026-76642). Severity unchanged; scanner reports no fixed Ubuntu package; not in the known-exploited catalog. Deadline not extended; no absence-of-exploitability claim.",
       "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-11-10T19:15:50.358Z",
+      "reviewedAt": "2026-11-30T15:30:45.419Z",
       "deadline": "2026-12-10T19:15:50.358Z",
       "issue": "https://github.com/Optidigi/siteinabox/issues/168",
       "sources": [
@@ -954,11 +834,11 @@
       "paths": [
         "os-packages"
       ],
-      "factsHash": "f9d942099e62f64404f6e4b2466320784da08a468decf2efe8d35b0261f8562d",
+      "factsHash": "52783e5f5a3be4142c2f9db8118b2398c44c53e2c8305ca8309fcef351e4b004",
       "state": "under_investigation",
-      "reason": "New 2026-11-10 exact-image scanner finding in libblkid1 2.39.3-9ubuntu6.6 (CVE-2026-76642). Retained for base-image refresh/remediation; no absence-of-exploitability claim.",
+      "reason": "Re-reviewed after advisory data changed for libblkid1 2.39.3-9ubuntu6.6 (CVE-2026-76642). Severity unchanged; scanner reports no fixed Ubuntu package; not in the known-exploited catalog. Deadline not extended; no absence-of-exploitability claim.",
       "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-11-10T19:15:50.358Z",
+      "reviewedAt": "2026-11-30T15:30:45.419Z",
       "deadline": "2026-12-10T19:15:50.358Z",
       "issue": "https://github.com/Optidigi/siteinabox/issues/168",
       "sources": [
@@ -974,11 +854,11 @@
       "paths": [
         "os-packages"
       ],
-      "factsHash": "f9d942099e62f64404f6e4b2466320784da08a468decf2efe8d35b0261f8562d",
+      "factsHash": "52783e5f5a3be4142c2f9db8118b2398c44c53e2c8305ca8309fcef351e4b004",
       "state": "under_investigation",
-      "reason": "New 2026-11-10 exact-image scanner finding in libmount1 2.39.3-9ubuntu6.6 (CVE-2026-76642). Retained for base-image refresh/remediation; no absence-of-exploitability claim.",
+      "reason": "Re-reviewed after advisory data changed for libmount1 2.39.3-9ubuntu6.6 (CVE-2026-76642). Severity unchanged; scanner reports no fixed Ubuntu package; not in the known-exploited catalog. Deadline not extended; no absence-of-exploitability claim.",
       "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-11-10T19:15:50.358Z",
+      "reviewedAt": "2026-11-30T15:30:45.419Z",
       "deadline": "2026-12-10T19:15:50.358Z",
       "issue": "https://github.com/Optidigi/siteinabox/issues/168",
       "sources": [
@@ -994,11 +874,11 @@
       "paths": [
         "os-packages"
       ],
-      "factsHash": "f9d942099e62f64404f6e4b2466320784da08a468decf2efe8d35b0261f8562d",
+      "factsHash": "52783e5f5a3be4142c2f9db8118b2398c44c53e2c8305ca8309fcef351e4b004",
       "state": "under_investigation",
-      "reason": "New 2026-11-10 exact-image scanner finding in libsmartcols1 2.39.3-9ubuntu6.6 (CVE-2026-76642). Retained for base-image refresh/remediation; no absence-of-exploitability claim.",
+      "reason": "Re-reviewed after advisory data changed for libsmartcols1 2.39.3-9ubuntu6.6 (CVE-2026-76642). Severity unchanged; scanner reports no fixed Ubuntu package; not in the known-exploited catalog. Deadline not extended; no absence-of-exploitability claim.",
       "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-11-10T19:15:50.358Z",
+      "reviewedAt": "2026-11-30T15:30:45.419Z",
       "deadline": "2026-12-10T19:15:50.358Z",
       "issue": "https://github.com/Optidigi/siteinabox/issues/168",
       "sources": [
@@ -1014,11 +894,11 @@
       "paths": [
         "os-packages"
       ],
-      "factsHash": "f9d942099e62f64404f6e4b2466320784da08a468decf2efe8d35b0261f8562d",
+      "factsHash": "52783e5f5a3be4142c2f9db8118b2398c44c53e2c8305ca8309fcef351e4b004",
       "state": "under_investigation",
-      "reason": "New 2026-11-10 exact-image scanner finding in libuuid1 2.39.3-9ubuntu6.6 (CVE-2026-76642). Retained for base-image refresh/remediation; no absence-of-exploitability claim.",
+      "reason": "Re-reviewed after advisory data changed for libuuid1 2.39.3-9ubuntu6.6 (CVE-2026-76642). Severity unchanged; scanner reports no fixed Ubuntu package; not in the known-exploited catalog. Deadline not extended; no absence-of-exploitability claim.",
       "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-11-10T19:15:50.358Z",
+      "reviewedAt": "2026-11-30T15:30:45.419Z",
       "deadline": "2026-12-10T19:15:50.358Z",
       "issue": "https://github.com/Optidigi/siteinabox/issues/168",
       "sources": [
@@ -1034,11 +914,11 @@
       "paths": [
         "os-packages"
       ],
-      "factsHash": "f9d942099e62f64404f6e4b2466320784da08a468decf2efe8d35b0261f8562d",
+      "factsHash": "52783e5f5a3be4142c2f9db8118b2398c44c53e2c8305ca8309fcef351e4b004",
       "state": "under_investigation",
-      "reason": "New 2026-11-10 exact-image scanner finding in mount 2.39.3-9ubuntu6.6 (CVE-2026-76642). Retained for base-image refresh/remediation; no absence-of-exploitability claim.",
+      "reason": "Re-reviewed after advisory data changed for mount 2.39.3-9ubuntu6.6 (CVE-2026-76642). Severity unchanged; scanner reports no fixed Ubuntu package; not in the known-exploited catalog. Deadline not extended; no absence-of-exploitability claim.",
       "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-11-10T19:15:50.358Z",
+      "reviewedAt": "2026-11-30T15:30:45.419Z",
       "deadline": "2026-12-10T19:15:50.358Z",
       "issue": "https://github.com/Optidigi/siteinabox/issues/168",
       "sources": [
@@ -1054,13 +934,153 @@
       "paths": [
         "os-packages"
       ],
-      "factsHash": "f9d942099e62f64404f6e4b2466320784da08a468decf2efe8d35b0261f8562d",
+      "factsHash": "52783e5f5a3be4142c2f9db8118b2398c44c53e2c8305ca8309fcef351e4b004",
       "state": "under_investigation",
-      "reason": "New 2026-11-10 exact-image scanner finding in util-linux 2.39.3-9ubuntu6.6 (CVE-2026-76642). Retained for base-image refresh/remediation; no absence-of-exploitability claim.",
+      "reason": "Re-reviewed after advisory data changed for util-linux 2.39.3-9ubuntu6.6 (CVE-2026-76642). Severity unchanged; scanner reports no fixed Ubuntu package; not in the known-exploited catalog. Deadline not extended; no absence-of-exploitability claim.",
       "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-11-10T19:15:50.358Z",
+      "reviewedAt": "2026-11-30T15:30:45.419Z",
       "deadline": "2026-12-10T19:15:50.358Z",
       "issue": "https://github.com/Optidigi/siteinabox/issues/168",
+      "sources": [
+        "scanner-release"
+      ]
+    },
+    {
+      "scope": "image:exchange-worker",
+      "id": "CVE-2026-105712",
+      "package": "gpgv",
+      "version": "2.4.4-2ubuntu17.6",
+      "severity": "low",
+      "paths": [
+        "os-packages"
+      ],
+      "factsHash": "b2d91c1174c7bd530a4a740b47319d7638ec4745d2d2341c1f8f55d041dcd95b",
+      "state": "under_investigation",
+      "reason": "New exact-image scanner finding in gpgv 2.4.4-2ubuntu17.6 (CVE-2026-105712). Scanner reports no fixed Ubuntu package; not in the known-exploited catalog. Retained for base-image refresh; no absence-of-exploitability claim.",
+      "reviewOwner": "Optidigi security maintainer",
+      "reviewedAt": "2026-11-30T15:30:45.419Z",
+      "deadline": "2027-02-28T15:30:45.419Z",
+      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
+      "sources": [
+        "scanner-release"
+      ]
+    },
+    {
+      "scope": "image:exchange-worker",
+      "id": "CVE-2026-112060",
+      "package": "librtmp1",
+      "version": "2.4+20151223.gitfa8646d.1-2build7",
+      "severity": "moderate",
+      "paths": [
+        "os-packages"
+      ],
+      "factsHash": "9b4576b54ae03bb920cac4c38e14b8595fcbb6810305a6576064e84b33776d7d",
+      "state": "under_investigation",
+      "reason": "New exact-image scanner finding in librtmp1 2.4+20151223.gitfa8646d.1-2build7 (CVE-2026-112060). Scanner reports no fixed Ubuntu package; not in the known-exploited catalog. Retained for base-image refresh; no absence-of-exploitability claim.",
+      "reviewOwner": "Optidigi security maintainer",
+      "reviewedAt": "2026-11-30T15:30:45.419Z",
+      "deadline": "2026-12-30T15:30:45.419Z",
+      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
+      "sources": [
+        "scanner-release"
+      ]
+    },
+    {
+      "scope": "image:exchange-worker",
+      "id": "CVE-2026-112061",
+      "package": "librtmp1",
+      "version": "2.4+20151223.gitfa8646d.1-2build7",
+      "severity": "moderate",
+      "paths": [
+        "os-packages"
+      ],
+      "factsHash": "9b4576b54ae03bb920cac4c38e14b8595fcbb6810305a6576064e84b33776d7d",
+      "state": "under_investigation",
+      "reason": "New exact-image scanner finding in librtmp1 2.4+20151223.gitfa8646d.1-2build7 (CVE-2026-112061). Scanner reports no fixed Ubuntu package; not in the known-exploited catalog. Retained for base-image refresh; no absence-of-exploitability claim.",
+      "reviewOwner": "Optidigi security maintainer",
+      "reviewedAt": "2026-11-30T15:30:45.419Z",
+      "deadline": "2026-12-30T15:30:45.419Z",
+      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
+      "sources": [
+        "scanner-release"
+      ]
+    },
+    {
+      "scope": "image:exchange-worker",
+      "id": "CVE-2026-121876",
+      "package": "libsystemd0",
+      "version": "255.4-1ubuntu8.19",
+      "severity": "moderate",
+      "paths": [
+        "os-packages"
+      ],
+      "factsHash": "c572eacc75a5e0aac12734facc88976b7ce54c3e793489147b6becae309e58c6",
+      "state": "under_investigation",
+      "reason": "New exact-image scanner finding in libsystemd0 255.4-1ubuntu8.19 (CVE-2026-121876). Scanner reports no fixed Ubuntu package; not in the known-exploited catalog. Retained for base-image refresh; no absence-of-exploitability claim.",
+      "reviewOwner": "Optidigi security maintainer",
+      "reviewedAt": "2026-11-30T15:30:45.419Z",
+      "deadline": "2026-12-30T15:30:45.419Z",
+      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
+      "sources": [
+        "scanner-release"
+      ]
+    },
+    {
+      "scope": "image:exchange-worker",
+      "id": "CVE-2026-121876",
+      "package": "libudev1",
+      "version": "255.4-1ubuntu8.19",
+      "severity": "moderate",
+      "paths": [
+        "os-packages"
+      ],
+      "factsHash": "c572eacc75a5e0aac12734facc88976b7ce54c3e793489147b6becae309e58c6",
+      "state": "under_investigation",
+      "reason": "New exact-image scanner finding in libudev1 255.4-1ubuntu8.19 (CVE-2026-121876). Scanner reports no fixed Ubuntu package; not in the known-exploited catalog. Retained for base-image refresh; no absence-of-exploitability claim.",
+      "reviewOwner": "Optidigi security maintainer",
+      "reviewedAt": "2026-11-30T15:30:45.419Z",
+      "deadline": "2026-12-30T15:30:45.419Z",
+      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
+      "sources": [
+        "scanner-release"
+      ]
+    },
+    {
+      "scope": "image:exchange-worker",
+      "id": "CVE-2026-40228",
+      "package": "libsystemd0",
+      "version": "255.4-1ubuntu8.19",
+      "severity": "low",
+      "paths": [
+        "os-packages"
+      ],
+      "factsHash": "e6cbc68e531af999099b316eb09ad771647fbd2e6e03fc599c657372e943e943",
+      "state": "under_investigation",
+      "reason": "CVE-2026-40228 persists after the package moved to 255.4-1ubuntu8.19. Scanner reports no fixed Ubuntu package; original deadline kept; no absence-of-exploitability claim.",
+      "reviewOwner": "Optidigi security maintainer",
+      "reviewedAt": "2026-11-10T19:15:50.358Z",
+      "deadline": "2027-02-08T19:15:50.358Z",
+      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
+      "sources": [
+        "scanner-release"
+      ]
+    },
+    {
+      "scope": "image:exchange-worker",
+      "id": "CVE-2026-40228",
+      "package": "libudev1",
+      "version": "255.4-1ubuntu8.19",
+      "severity": "low",
+      "paths": [
+        "os-packages"
+      ],
+      "factsHash": "e6cbc68e531af999099b316eb09ad771647fbd2e6e03fc599c657372e943e943",
+      "state": "under_investigation",
+      "reason": "CVE-2026-40228 persists after the package moved to 255.4-1ubuntu8.19. Scanner reports no fixed Ubuntu package; original deadline kept; no absence-of-exploitability claim.",
+      "reviewOwner": "Optidigi security maintainer",
+      "reviewedAt": "2026-11-10T19:15:50.358Z",
+      "deadline": "2027-02-08T19:15:50.358Z",
+      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
       "sources": [
         "scanner-release"
       ]

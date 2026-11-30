@@ -152,3 +152,21 @@ Primary source: [GHSA-gcqx-w48m-w2h4](https://github.com/advisories/GHSA-gcqx-w4
 The landing image's `libexpat` pin moves from 2.10.0-r0 to 2.11.0-r0. Alpine 3.24
 no longer serves 2.10.0-r0, so the image failed to build. The replacement is
 later than the 2.10.0-r0 security fix recorded on 2026-11-04.
+
+## Image findings on 2026-11-30
+
+Fixed in the images, with no disposition recorded:
+
+- CMS and renderer: `libcrypto3` and `libssl3` pinned to 3.5.9-r1 (CVE-2026-88822,
+  CVE-2026-88823, CVE-2026-95691, CVE-2026-95692, CVE-2026-107496).
+- cloudflared: OpenTelemetry Go moves from 1.45.0 to 1.47.0 in the derived module
+  graph (CVE-2026-128085).
+
+Exchange worker, where the scanner reports no fixed Ubuntu package: seven new
+moderate or low findings are recorded as under investigation, eleven with changed
+advisory data are re-reviewed without extending their deadlines, and six that the
+inventory no longer reports are removed. CVE-2026-40228 keeps its original
+deadline across the systemd package revision. Severities are Ubuntu ratings; some
+other vendors rate CVE-2026-76642, CVE-2026-88647, CVE-2026-95184 and
+CVE-2026-121876 higher. None is in the known-exploited catalog. The repository
+owner approved recording these entries on 2026-11-30. No policy rule changes.
