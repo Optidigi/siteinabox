@@ -157,12 +157,17 @@ later than the 2.10.0-r0 security fix recorded on 2026-11-04.
 
 Fixed in the images, with no disposition recorded:
 
-- CMS and renderer: `libcrypto3` and `libssl3` pinned to 3.5.9-r1 (CVE-2026-88822,
-  CVE-2026-88823, CVE-2026-95691, CVE-2026-95692, CVE-2026-107496).
+- CMS and renderer: the Alpine `libcrypto3` and `libssl3` packages are pinned to
+  3.5.9-r1 (CVE-2026-88822, CVE-2026-88823, CVE-2026-95691, CVE-2026-95692,
+  CVE-2026-107496). This does not change the OpenSSL 3.5.9 built into the Node
+  runtime, which the scanner does not report; that needs a Node release.
 - CMS and renderer: `zlib` pinned to 1.4-r0 (CVE-2026-4738); its two dispositions are
   removed (issue #167).
 - cloudflared: OpenTelemetry Go moves from 1.45.0 to 1.47.0 in the derived module
-  graph (CVE-2026-128085).
+  graph (CVE-2026-128085). The same resolution adds `otel/log` and moves testify to
+  1.12.1 and protobuf to 1.36.12.
+
+Next.js 16.4.6, unlike 16.4.5, also compresses route handler responses by default.
 
 Exchange worker, where the scanner reports no fixed Ubuntu package: seven new
 moderate or low findings are recorded as under investigation, eleven with changed
