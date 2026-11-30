@@ -1,7 +1,7 @@
 # Native component security builds
 
-The CMS and renderer retain the exact esbuild 0.25.12 and 0.28.2 CLI/JavaScript
-APIs. Their runtime binaries are first-party security build variants, not the
+The renderer retains the exact esbuild 0.28.2 CLI/JavaScript API; the CMS runtime
+ships no esbuild. The renderer runtime binaries are first-party security build variants, not the
 unchanged binaries authenticated by npm's upstream package integrity.
 
 `ops/native-components/build.sh` fetches the closed set of upstream tags and

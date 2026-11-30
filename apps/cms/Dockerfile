@@ -1,15 +1,8 @@
 # syntax=docker/dockerfile:1.28.0@sha256:bb22d9815c728170f72750f4e5b0d672e06176142e1d602c7e66c050100b7e5b
 
-# First-party security rebuild of the exact runtime compiler API.
-FROM golang:1.27.4-alpine@sha256:0a5f7fe796599ff487605987432e7619ae45beeb2fba4c2ce0b907879932aebf AS native-tools
-RUN apk add --no-cache git
-COPY ops/native-components /native-recipes
-RUN sh /native-recipes/build.sh esbuild-0.25.12
-
 # 1. Build
 FROM node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS builder
 WORKDIR /repo
-COPY ops/native-components/Test-Esbuild.mjs ops/native-components/Install-Esbuild.sh /repo/ops/native-components/
 RUN apk add --no-cache libc6-compat
 RUN npm install -g pnpm@12.14.0
 
@@ -55,12 +48,8 @@ RUN --network=none pnpm --filter siab-payload payload generate:types \
  && pnpm --filter siab-payload build \
  && node apps/cms/scripts/build-runtime-bundle.mjs
 
-# Replace in the build output so vulnerable vendor bytes never enter runtime layers.
-RUN --mount=from=native-tools,source=/out,target=/native,ro \
-    node ops/native-components/Test-Esbuild.mjs 0.25.12 /native/esbuild \
- && sh ops/native-components/Install-Esbuild.sh /repo/apps/cms/.next/standalone 0.25.12 /native/esbuild \
- && mkdir -p /repo/apps/cms/.next/standalone/native-notices/esbuild-0.25.12 \
- && cp -R /native/notices/. /repo/apps/cms/.next/standalone/native-notices/esbuild-0.25.12/
+# Production loads no schema tooling, so no compiler binary may enter runtime layers.
+RUN test -z "$(find /repo/apps/cms/.next/standalone -type f -name esbuild)"
 
 # 2. Runtime
 FROM node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS runner

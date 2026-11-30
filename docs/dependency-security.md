@@ -194,3 +194,8 @@ mostly in delete rules; the migration header lists only the four this upgrade ra
 into. Review every later generated foreign key change. The production image runs
 migrations forward only, so rolling back to the previous image keeps the new
 names. No exception, deadline or policy rule changes.
+
+Payload 3.94 loads `drizzle-kit` through Node itself, so the CMS standalone output
+no longer traces it or its esbuild 0.25.12 binary; production does not push or
+generate schemas. The CMS esbuild security rebuild and its publisher fact are
+removed, and the image build fails if an esbuild binary reappears.

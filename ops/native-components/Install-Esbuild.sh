@@ -3,7 +3,7 @@ set -eu
 root=${1:?Pass the assembled runtime root}
 version=${2:?Pass the reviewed esbuild version}
 binary=${3:?Pass the rebuilt binary}
-case "$version" in 0.25.12|0.28.2) ;; *) echo 'Unexpected esbuild version' >&2; exit 1 ;; esac
+case "$version" in 0.28.2) ;; *) echo 'Unexpected esbuild version' >&2; exit 1 ;; esac
 platform="$root/node_modules/.pnpm/@esbuild+linux-x64@$version/node_modules/@esbuild/linux-x64/bin/esbuild"
 convenience="$root/node_modules/.pnpm/esbuild@$version/node_modules/esbuild/bin/esbuild"
 [ -x "$platform" ]

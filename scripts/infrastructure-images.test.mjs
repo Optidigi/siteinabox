@@ -31,7 +31,9 @@ test("all application builders and runners use the reviewed immutable bases", ()
   }
   for (const app of ["cms", "renderer"]) {
     const refs = [...source("apps/" + app + "/Dockerfile").matchAll(/^FROM (\S+)/gm)].map((match) => match[1])
-    assert.deepEqual(refs, [infrastructure.nativeBuilder.reference.replace("docker.io/library/", ""), shortRef("node"), shortRef("node")], app)
+    // Only the renderer ships a rebuilt compiler, so only it needs the native builder.
+    const native = app === "renderer" ? [infrastructure.nativeBuilder.reference.replace("docker.io/library/", "")] : []
+    assert.deepEqual(refs, [...native, shortRef("node"), shortRef("node")], app)
   }
   const landing = source("apps/landing/Dockerfile")
   assert.equal(landing.match(/^ARG NODE_VERSION=(\S+)/m)?.[1], shortRef("node").slice("node:".length))

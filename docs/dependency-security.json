@@ -195,15 +195,6 @@
       "securityHash": "96a05c7b042cfdc935393f8d0f7614896fc8234e8e646f86a14711eb02a6eeef"
     },
     {
-      "id": "native-esbuild-0.25.12-source",
-      "kind": "json",
-      "url": "https://api.github.com/repos/evanw/esbuild/git/ref/tags/v0.25.12",
-      "selected": true,
-      "role": "pin",
-      "sha256": "4485c4a51b40cd70c79e760b67bd52046c1437b9fcd8835814c36f432c6d3cdc",
-      "securityHash": "4485c4a51b40cd70c79e760b67bd52046c1437b9fcd8835814c36f432c6d3cdc"
-    },
-    {
       "id": "native-esbuild-0.28.2-source",
       "kind": "json",
       "url": "https://api.github.com/repos/evanw/esbuild/git/ref/tags/v0.28.2",
