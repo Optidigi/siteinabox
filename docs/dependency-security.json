@@ -645,11 +645,11 @@
       "paths": [
         "os-packages"
       ],
-      "factsHash": "d574670827185c763526e0b13c27ae81ee74cb3bebc25bede9c73388a17583e9",
+      "factsHash": "f45c5d4aa469ad6f13d867e2d72f9be372c0e1f8b0fbef7b4e510a1337461435",
       "state": "under_investigation",
       "reason": "Current exact-image inventory reports tar 1.35+dfsg-3ubuntu0.4 with CVE-2026-18508. Retained for owned remediation; no absence-of-exploitability claim.",
       "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-11-10T19:15:50.358Z",
+      "reviewedAt": "2026-11-30T23:36:46.000Z",
       "deadline": "2026-12-10T19:15:50.358Z",
       "issue": "https://github.com/Optidigi/siteinabox/issues/136",
       "sources": [
