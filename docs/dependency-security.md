@@ -133,3 +133,47 @@ existing deadlines remain applicable. No high-severity waiver or policy rule
 change is introduced. Inventory CI success and release-risk readiness are
 separate checks; publication remains blocked until the current assessment is
 on main and fresh admission validates the selected archive.
+
+## Next.js update and withdrawn deepmerge advisory on 2026-11-30
+
+Fresh audits enumerate seven moderate Next.js advisories against 16.4.3
+(GHSA-7qx7-33qx-rqx2, GHSA-f3mh-rxg3-f5g2, GHSA-mfr8-8qww-v76h,
+GHSA-pc58-hwjq-p385, GHSA-rhh4-g77r-r9qj, GHSA-vc7v-qv4w-wrv8 and
+GHSA-vvgp-ww4w-46vf). All are fixed from 16.4.5. The CMS now pins 16.4.6 and the
+qualified floor is 16.4.5; no disposition is recorded for them.
+
+GitHub withdrew GHSA-gcqx-w48m-w2h4 on 2026-11-16 as not describing a security
+vulnerability, and audits no longer enumerate it. Its two source dispositions
+and enrolled advisory fact are removed (issue #140). No exception, deadline or
+policy rule changes.
+
+Primary source: [GHSA-gcqx-w48m-w2h4](https://github.com/advisories/GHSA-gcqx-w48m-w2h4).
+
+The landing image's `libexpat` pin moves from 2.10.0-r0 to 2.11.0-r0. Alpine 3.24
+no longer serves 2.10.0-r0, so the image failed to build. The replacement is
+later than the 2.10.0-r0 security fix recorded on 2026-11-04.
+
+## Image findings on 2026-11-30
+
+Fixed in the images, with no disposition recorded:
+
+- CMS and renderer: the Alpine `libcrypto3` and `libssl3` packages are pinned to
+  3.5.9-r1 (CVE-2026-88822, CVE-2026-88823, CVE-2026-95691, CVE-2026-95692,
+  CVE-2026-107496). This does not change the OpenSSL 3.5.9 built into the Node
+  runtime, which the scanner does not report; that needs a Node release.
+- CMS and renderer: `zlib` pinned to 1.4-r0 (CVE-2026-4738); its two dispositions are
+  removed (issue #167).
+- cloudflared: OpenTelemetry Go moves from 1.45.0 to 1.47.0 in the derived module
+  graph (CVE-2026-128085). The same resolution adds `otel/log` and moves testify to
+  1.12.1 and protobuf to 1.36.12.
+
+Next.js 16.4.6, unlike 16.4.5, also compresses route handler responses by default.
+
+Exchange worker, where the scanner reports no fixed Ubuntu package: seven new
+moderate or low findings are recorded as under investigation, eleven with changed
+advisory data are re-reviewed without extending their deadlines, and six that the
+inventory no longer reports are removed. CVE-2026-40228 keeps its original
+deadline across the systemd package revision. Severities are Ubuntu ratings; some
+other vendors rate CVE-2026-76642, CVE-2026-88647, CVE-2026-95184 and
+CVE-2026-121876 higher. None is in the known-exploited catalog. The repository
+owner approved recording these entries on 2026-11-30. No policy rule changes.
