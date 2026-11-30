@@ -1,0 +1,68 @@
+name: staging-images
+run-name: Staging images for ${{ github.event.workflow_run.head_sha || inputs.verification_run_id }}
+
+# Staging channel. After canonical CI succeeds on main, copy that run's verified image archives
+# (the exact bytes publish-image would promote) to ghcr.io/optidigi/siteinabox-<image>-staging,
+# tagged sha-<commit> and main. The prod server's staging environment follows :main.
+# Production is unchanged: it still needs the separately approved publish-image workflow, and
+# the infra repo's promote only pins prod to images published there for the same commit.
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      verification_run_id:
+        description: Successful main ci run whose archives to copy (bootstrap / re-run)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-images
+  cancel-in-progress: false
+
+jobs:
+  push:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [cms, renderer, site, postgres, cloudflared]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ github.event.workflow_run.id || inputs.verification_run_id }}
+      IMAGE: ${{ matrix.image }}
+    steps:
+      - name: Resolve the verified commit
+        run: |
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
+          jq -e '.conclusion == "success" and .head_branch == "main" and .event == "push" and .path == ".github/workflows/ci.yml"' <<<"$run" >/dev/null \
+            || { echo "::error::run $RUN_ID is not a successful main push run of ci.yml"; exit 1; }
+          echo "SOURCE_SHA=$(jq -r .head_sha <<<"$run")" >> "$GITHUB_ENV"
+      - name: Download the verified archive
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image-${{ matrix.image }}
+          run-id: ${{ env.RUN_ID }}
+          github-token: ${{ github.token }}
+          path: artifacts
+      - name: Push to the staging package without rebuilding
+        run: |
+          set -euo pipefail
+          loaded=$(docker load --input "artifacts/image-$IMAGE.tar" | sed -n 's/^Loaded image: //p' | head -1)
+          [ -n "$loaded" ] || { echo "::error::archive did not contain a tagged image"; exit 1; }
+          repo="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/siteinabox-$IMAGE-staging"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          for tag in "sha-$SOURCE_SHA" main; do docker tag "$loaded" "$repo:$tag"; docker push --quiet "$repo:$tag"; done
+          docker logout ghcr.io >/dev/null
+          echo "$IMAGE: $repo:sha-$SOURCE_SHA ($(docker image inspect "$loaded" -f '{{.Id}}'))" >> "$GITHUB_STEP_SUMMARY"
