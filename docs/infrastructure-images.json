@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-10-28",
+  "checkedAt": "2026-11-30",
   "evidenceKind": "official image manifests and Action release identities; not deployment approval or completed verification",
   "verificationPlatform": "linux/amd64",
   "images": {
     "node": {
-      "version": "24.22.1",
-      "reference": "docker.io/library/node:24.22.1-alpine@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53",
+      "version": "24.22.3",
+      "reference": "docker.io/library/node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5",
       "platforms": [
         {
-          "digest": "sha256:1200d815de24f8dcca745fbf7651d166034a35adbcad8860a8538ffff44f1420",
+          "digest": "sha256:d8d97e479cdc64f052f81f129362168717c59783ade8dcc1abd22e1cca8dbd7c",
           "platform": {
             "architecture": "amd64",
             "os": "linux"
           }
         },
         {
-          "digest": "sha256:398bcf38afb035ae76feb9ad3c7493a93feff4751351c65310811761e37bbfc7",
+          "digest": "sha256:f44b069ce4b5d00cb4f7dff81821a4a6953e3790420040abf300139b1d317c6c",
           "platform": {
             "architecture": "arm64",
             "os": "linux",
@@ -24,7 +24,7 @@
           }
         },
         {
-          "digest": "sha256:4b6703a274f040eb8f2697fa59137ace42fde04457d2e4253ea851a06f4b68fe",
+          "digest": "sha256:1ceebd3c60fecdcc61d262e1803ae2b664b0edb19c29259195a68d195f2d56d5",
           "platform": {
             "architecture": "s390x",
             "os": "linux"

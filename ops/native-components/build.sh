@@ -3,7 +3,6 @@ set -eu
 # Closed set of reviewed build variants. No latest refs, arbitrary source URLs,
 # application patches or stripped build metadata are accepted.
 case "${1:-}" in
-  esbuild-0.25.12) component=esbuild; version=0.25.12; tag=v0.25.12; commit=208f539945b145e7c9d6d844290f81c3fe5af320; repo=https://github.com/evanw/esbuild; package=./cmd/esbuild; license=LICENSE.md ;;
   esbuild-0.28.2) component=esbuild; version=0.28.2; tag=v0.28.2; commit=609683d892977362a0f99026cb74b96263d728a9; repo=https://github.com/evanw/esbuild; package=./cmd/esbuild; license=LICENSE.md ;;
   gosu-1.20) component=gosu; version=1.20; tag=1.20; commit=29b939aa5bd4dc588af765b8248f6e39150d2565; repo=https://github.com/tianon/gosu; package=.; license=LICENSE ;;
   *) echo 'Choose a reviewed native build variant' >&2; exit 1 ;;

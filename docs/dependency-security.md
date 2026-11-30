@@ -177,3 +177,25 @@ deadline across the systemd package revision. Severities are Ubuntu ratings; som
 other vendors rate CVE-2026-76642, CVE-2026-88647, CVE-2026-95184 and
 CVE-2026-121876 higher. None is in the known-exploited catalog. The repository
 owner approved recording these entries on 2026-11-30. No policy rule changes.
+
+## Payload 3.94.2 and Node 24.22.3 on 2026-11-30
+
+The CMS moves from Payload 3.92.1 to 3.94.2 for the security fixes the publisher
+marks in [3.93.0](https://github.com/payloadcms/payload/releases/tag/v3.93.0) and
+[3.94.2](https://github.com/payloadcms/payload/releases/tag/v3.94.2); the
+qualified floor is 3.94.2. Payload 3.94 requires Node 24.22.3 or later, which
+moves the runtime pin and base images.
+
+Payload 3.94.1 shortens Postgres identifiers over 63 characters, so migration
+`20261130_134834_payload_3_94_identifiers` renames 21 foreign keys. No table,
+column, row or delete rule changes.
+Hand-written migrations differ from the generated snapshot on many foreign keys,
+mostly in delete rules; the migration header lists only the four this upgrade ran
+into. Review every later generated foreign key change. The production image runs
+migrations forward only, so rolling back to the previous image keeps the new
+names. No exception, deadline or policy rule changes.
+
+Payload 3.94 loads `drizzle-kit` through Node itself, so the CMS standalone output
+no longer traces it or its esbuild 0.25.12 binary; production does not push or
+generate schemas. The CMS esbuild security rebuild and its publisher fact are
+removed, and the image build fails if an esbuild binary reappears.

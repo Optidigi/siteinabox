@@ -160,7 +160,7 @@ or accept unexplained visual changes after a framework update.
 | --- | --- | --- |
 | React / React DOM | exact `19.3.1` in apps and shared runtime packages | Retain exact singleton versions. |
 | Astro / Node / React integration | exact `7.4.1` / renderer `11.1.9` / `7.1.0` | Coherent Astro group; retain renderer origin/routing and landing browser contracts. |
-| Next / Payload | CMS-only `16.4.6` / `3.92.1` | CMS framework and schema boundary; do not align with Astro apps. |
+| Next / Payload | CMS-only `16.4.6` / `3.94.2` | CMS framework and schema boundary; do not align with Astro apps. |
 | Tailwind | `^4.3.3` across apps and shared packages | Compare generated CSS and framework support before alignment. |
 | Vite | exact `8.3.4` in Astro apps; CMS retains `^8.2.1` | Framework/tooling constrained; test-runner and CMS upgrades remain separate. |
 | Vitest | exact `4.1.10` in all direct consumers | Keep the test runner reproducible; upgrade only as one reviewed toolchain change. |

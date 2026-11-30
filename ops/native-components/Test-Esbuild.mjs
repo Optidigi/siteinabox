@@ -4,7 +4,7 @@ import path from "node:path"
 import vm from "node:vm"
 
 const [version, binary] = process.argv.slice(2)
-if (!["0.25.12", "0.28.2"].includes(version) || !binary || process.argv.length !== 4) throw new Error("Choose the matching reviewed esbuild version and binary")
+if (version !== "0.28.2" || !binary || process.argv.length !== 4) throw new Error("Choose the matching reviewed esbuild version and binary")
 process.env.ESBUILD_BINARY_PATH = path.resolve(binary)
 const require = createRequire(path.resolve("node_modules/.pnpm/esbuild@" + version + "/node_modules/esbuild/package.json"))
 const esbuild = require("./lib/main.js")
