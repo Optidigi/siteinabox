@@ -188,11 +188,11 @@
     {
       "id": "node-maintenance-release",
       "kind": "github-release",
-      "url": "https://api.github.com/repos/nodejs/node/releases/tags/v24.22.1",
+      "url": "https://api.github.com/repos/nodejs/node/releases/tags/v24.22.3",
       "selected": false,
       "role": "pin",
-      "sha256": "e1a16b63b30e90e6ce6d74dc2949c019b7a0e1771f8b1d35b8e819c0dd5d8f22",
-      "securityHash": "0eecf6768a76fa8fb9fc5817b2644de0ce0a6d8021e0c3ab7d29e99b70f25c32"
+      "sha256": "e2686b6ffa494a86cc2128477d7074113c526ee79797bea2b457c3f9fe8e97eb",
+      "securityHash": "96a05c7b042cfdc935393f8d0f7614896fc8234e8e646f86a14711eb02a6eeef"
     },
     {
       "id": "native-esbuild-0.25.12-source",
