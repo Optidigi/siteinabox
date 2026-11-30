@@ -15,7 +15,7 @@ test("canonical registry validates and renders deterministically", () => {
 
 test("unknown fields and credential-bearing URLs fail validation", () => {
   const unknown = clone()
-  unknown.servers.context7.surprise = true
+  unknown.servers.shadcn.surprise = true
   assert.throws(() => validateRegistry(unknown), /unknown field surprise/)
 
   const credential = clone()
@@ -23,26 +23,26 @@ test("unknown fields and credential-bearing URLs fail validation", () => {
   assert.throws(() => validateRegistry(credential), /credential-bearing URL/)
 
   const assignedCredentialUrl = clone()
-  assignedCredentialUrl.servers.context7.args.push("--dsn=postgres://user:secret@example.test/database")
+  assignedCredentialUrl.servers.shadcn.args.push("--dsn=postgres://user:secret@example.test/database")
   assert.throws(() => validateRegistry(assignedCredentialUrl), /credential-bearing URL/)
 })
 
 test("embedded credentials and transport-incompatible fields fail validation", () => {
   const argumentSecret = clone()
-  argumentSecret.servers.context7.args.push("--token=github_pat_not-a-real-token")
+  argumentSecret.servers.shadcn.args.push("--token=github_pat_not-a-real-token")
   assert.throws(() => validateRegistry(argumentSecret), /embedded credential-like value/)
 
   const accessKeyStaticValue = clone()
-  accessKeyStaticValue.servers.context7.staticEnv.NOTE = "AKIAIOSFODNN7EXAMPLE"
+  accessKeyStaticValue.servers.shadcn.staticEnv.NOTE = "AKIAIOSFODNN7EXAMPLE"
   assert.throws(() => validateRegistry(accessKeyStaticValue), /embedded credential-like value/)
 
   const legitimateStaticValue = clone()
-  legitimateStaticValue.servers.context7.staticEnv.NOTE = "release-channel-version-2026"
-  legitimateStaticValue.servers.context7.projectionTargets = ["codex"]
+  legitimateStaticValue.servers.shadcn.staticEnv.NOTE = "release-channel-version-2026"
+  legitimateStaticValue.servers.shadcn.projectionTargets = ["codex"]
   assert.doesNotThrow(() => validateRegistry(legitimateStaticValue))
 
   const legitimateArgument = clone()
-  legitimateArgument.servers.context7.args.push("--feature=mask-image")
+  legitimateArgument.servers.shadcn.args.push("--feature=mask-image")
   assert.doesNotThrow(() => validateRegistry(legitimateArgument))
 
   const staticAuthorization = clone()
@@ -50,7 +50,7 @@ test("embedded credentials and transport-incompatible fields fail validation", (
   assert.throws(() => validateRegistry(staticAuthorization), /credential-like field Authorization/)
 
   const stdioHeader = clone()
-  stdioHeader.servers.context7.staticHeaders["X-Public-Metadata"] = "documentation"
+  stdioHeader.servers.shadcn.staticHeaders["X-Public-Metadata"] = "documentation"
   assert.throws(() => validateRegistry(stdioHeader), /stdio transport cannot define HTTP headers/)
 
   const httpEnvironment = clone()
@@ -60,8 +60,8 @@ test("embedded credentials and transport-incompatible fields fail validation", (
 
 test("dynamic executable versions fail validation", () => {
   const registry = clone()
-  registry.servers.context7.implementation.version = "latest"
-  registry.servers.context7.args[1] = "@upstash/context7-mcp@latest"
+  registry.servers.shadcn.implementation.version = "latest"
+  registry.servers.shadcn.args[1] = "shadcn@latest"
   assert.throws(() => validateRegistry(registry), /must be pinned/)
 })
 
@@ -81,7 +81,7 @@ test("a target that cannot preserve mandatory policy fails closed", () => {
 
 test("declared server enforcement must be present in the transport", () => {
   const registry = clone()
-  registry.servers.context7.serverPolicy.readOnly = {
+  registry.servers.shadcn.serverPolicy.readOnly = {
     required: true,
     enforcement: { kind: "argument", value: "--read-only" },
   }
@@ -97,7 +97,7 @@ test("Codex receives policy fields while Cursor gets enabled servers and permiss
   assert.match(codex, /\[mcp_servers\.posthog\][^[]*enabled = true[^[]*default_tools_approval_mode = "prompt"/)
   assert.match(codex, /env_vars = \["SIAB_MCP_POSTGRES_URL"\]/)
 
-  for (const included of ["better-auth", "cloudflare-api", "context7", "github", "openprovider", "posthog", "sequential-thinking", "shadcn"]) {
+  for (const included of ["better-auth", "cloudflare-api", "github", "openprovider", "posthog", "shadcn"]) {
     assert(Object.hasOwn(cursor.mcpServers, included), `${included} must be projected to Cursor`)
   }
   for (const omitted of ["docker", "postgres"]) {
@@ -106,9 +106,7 @@ test("Codex receives policy fields while Cursor gets enabled servers and permiss
 
   assert.deepEqual(permissions.mcpAllowlist, [
     "better-auth:*",
-    "context7:*",
     "github:*",
-    "sequential-thinking:*",
   ])
   for (const promptServer of ["cloudflare-api", "openprovider", "posthog", "shadcn"]) {
     assert(!permissions.mcpAllowlist.includes(`${promptServer}:*`), `${promptServer} must not be auto-allowlisted`)
@@ -244,8 +242,8 @@ test("OpenCode policy validation fails closed", () => {
   assert.throws(() => validateRegistry(invalidAuth), /auth\.kind is invalid/)
 
   const oauthOnStdio = clone()
-  oauthOnStdio.servers.context7.projectionTargets.push("opencode")
-  oauthOnStdio.servers.context7.clientPolicy.opencode = { auth: { kind: "oauth" } }
+  oauthOnStdio.servers.shadcn.projectionTargets.push("opencode")
+  oauthOnStdio.servers.shadcn.clientPolicy.opencode = { auth: { kind: "oauth" } }
   assert.throws(() => validateRegistry(oauthOnStdio), /OAuth requires HTTP transport/)
 
   const policyWithoutTarget = clone()

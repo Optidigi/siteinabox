@@ -8,13 +8,6 @@
       "type": "http",
       "url": "https://mcp.cloudflare.com/mcp"
     },
-    "context7": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@upstash/context7-mcp@3.2.4"
-      ]
-    },
     "github": {
       "command": "docker",
       "args": [
@@ -52,13 +45,6 @@
       "headers": {
         "x-posthog-read-only": "true"
       }
-    },
-    "sequential-thinking": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-sequential-thinking@2026.7.4"
-      ]
     },
     "shadcn": {
       "command": "npx",

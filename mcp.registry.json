@@ -67,35 +67,6 @@
       "projectionTargets": ["codex", "cursor", "opencode"],
       "fallback": "Use repository configuration and Cloudflare primary documentation; do not mutate the provider."
     },
-    "context7": {
-      "purpose": "Versioned library documentation research.",
-      "transport": "stdio",
-      "command": "npx",
-      "args": ["-y", "@upstash/context7-mcp@3.2.4"],
-      "implementation": {
-        "kind": "npm",
-        "identifier": "@upstash/context7-mcp",
-        "version": "3.2.4"
-      },
-      "requiredEnv": [],
-      "staticEnv": {},
-      "staticHeaders": {},
-      "secretHeaders": {},
-      "serverPolicy": {
-        "readOnly": { "required": false, "enforcement": null },
-        "toolsets": { "required": false, "values": [], "enforcement": null },
-        "toolAllowlist": { "required": false, "values": [], "enforcement": null }
-      },
-      "clientPolicy": {
-        "defaultEnabled": true,
-        "approval": { "required": false, "mode": "auto" },
-        "enabledTools": { "required": false, "values": [] },
-        "disabledTools": { "required": false, "values": [] }
-      },
-      "preconditions": [],
-      "projectionTargets": ["codex", "cursor", "genericJson", "genericToml"],
-      "fallback": "Use the library's primary documentation."
-    },
     "docker": {
       "purpose": "Reserved container-inspection integration; disabled until a least-privilege implementation exists.",
       "transport": "stdio",
@@ -350,35 +321,6 @@
       ],
       "projectionTargets": ["codex", "cursor", "opencode"],
       "fallback": "Use repository analytics contracts and PostHog primary documentation; do not mutate the provider."
-    },
-    "sequential-thinking": {
-      "purpose": "Local structured reasoning utility.",
-      "transport": "stdio",
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking@2026.7.4"],
-      "implementation": {
-        "kind": "npm",
-        "identifier": "@modelcontextprotocol/server-sequential-thinking",
-        "version": "2026.7.4"
-      },
-      "requiredEnv": [],
-      "staticEnv": {},
-      "staticHeaders": {},
-      "secretHeaders": {},
-      "serverPolicy": {
-        "readOnly": { "required": false, "enforcement": null },
-        "toolsets": { "required": false, "values": [], "enforcement": null },
-        "toolAllowlist": { "required": false, "values": [], "enforcement": null }
-      },
-      "clientPolicy": {
-        "defaultEnabled": true,
-        "approval": { "required": false, "mode": "auto" },
-        "enabledTools": { "required": false, "values": [] },
-        "disabledTools": { "required": false, "values": [] }
-      },
-      "preconditions": [],
-      "projectionTargets": ["codex", "cursor", "genericJson", "genericToml"],
-      "fallback": "Reason directly without an MCP server."
     },
     "shadcn": {
       "purpose": "shadcn component discovery; installation and file mutation require approval.",
