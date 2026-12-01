@@ -518,6 +518,26 @@
     },
     {
       "scope": "image:exchange-worker",
+      "id": "CVE-2025-5222",
+      "package": "libicu74",
+      "version": "74.2-1ubuntu3.1",
+      "severity": "low",
+      "paths": [
+        "os-packages"
+      ],
+      "factsHash": "108534fe1d7508d6ba5c60c86fb9d2ede57cc7f87cbde64a2b7f6ed4e6eec9e7",
+      "state": "under_investigation",
+      "reason": "Current exact-image inventory reports libicu74 74.2-1ubuntu3.1 with CVE-2025-5222. Retained for owned remediation; no absence-of-exploitability claim.",
+      "reviewOwner": "Optidigi security maintainer",
+      "reviewedAt": "2026-11-10T19:15:50.358Z",
+      "deadline": "2027-02-08T19:15:50.358Z",
+      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
+      "sources": [
+        "scanner-release"
+      ]
+    },
+    {
+      "scope": "image:exchange-worker",
       "id": "CVE-2026-102473",
       "package": "dash",
       "version": "0.5.12-6ubuntu5",
@@ -548,6 +568,46 @@
       "factsHash": "0fe885899a391926b246c9ff56271120d4a251ae9b0d9a6995136543fce3295f",
       "state": "under_investigation",
       "reason": "Current exact-image inventory reports dash 0.5.12-6ubuntu5 with CVE-2026-102474. Retained for owned remediation; no absence-of-exploitability claim.",
+      "reviewOwner": "Optidigi security maintainer",
+      "reviewedAt": "2026-11-10T19:15:50.358Z",
+      "deadline": "2026-12-10T19:15:50.358Z",
+      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
+      "sources": [
+        "scanner-release"
+      ]
+    },
+    {
+      "scope": "image:exchange-worker",
+      "id": "CVE-2026-107161",
+      "package": "libsasl2-2",
+      "version": "2.1.28+dfsg1-5ubuntu3.1",
+      "severity": "moderate",
+      "paths": [
+        "os-packages"
+      ],
+      "factsHash": "1cd4c5c7ca3a46bc9d45725143bc8eeb1144b898717483005884ecc661c2017d",
+      "state": "under_investigation",
+      "reason": "Current exact-image inventory reports libsasl2-2 2.1.28+dfsg1-5ubuntu3.1 with CVE-2026-107161. Retained for owned remediation; no absence-of-exploitability claim.",
+      "reviewOwner": "Optidigi security maintainer",
+      "reviewedAt": "2026-11-10T19:15:50.358Z",
+      "deadline": "2026-12-10T19:15:50.358Z",
+      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
+      "sources": [
+        "scanner-release"
+      ]
+    },
+    {
+      "scope": "image:exchange-worker",
+      "id": "CVE-2026-107161",
+      "package": "libsasl2-modules-db",
+      "version": "2.1.28+dfsg1-5ubuntu3.1",
+      "severity": "moderate",
+      "paths": [
+        "os-packages"
+      ],
+      "factsHash": "1cd4c5c7ca3a46bc9d45725143bc8eeb1144b898717483005884ecc661c2017d",
+      "state": "under_investigation",
+      "reason": "Current exact-image inventory reports libsasl2-modules-db 2.1.28+dfsg1-5ubuntu3.1 with CVE-2026-107161. Retained for owned remediation; no absence-of-exploitability claim.",
       "reviewOwner": "Optidigi security maintainer",
       "reviewedAt": "2026-11-10T19:15:50.358Z",
       "deadline": "2026-12-10T19:15:50.358Z",
@@ -991,426 +1051,6 @@
       "reviewOwner": "Optidigi security maintainer",
       "reviewedAt": "2026-11-10T19:15:50.358Z",
       "deadline": "2027-02-08T19:15:50.358Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2025-5222",
-      "package": "libicu74",
-      "version": "74.2-1ubuntu3.2",
-      "severity": "low",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "108534fe1d7508d6ba5c60c86fb9d2ede57cc7f87cbde64a2b7f6ed4e6eec9e7",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libicu74 74.2-1ubuntu3.2 with CVE-2025-5222. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-12-01T10:55:17.074Z",
-      "deadline": "2027-02-08T19:15:50.358Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-100290",
-      "package": "libc-bin",
-      "version": "2.39-0ubuntu8.12",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "51b8d60c9056ecacb39320ddba7d4de1d808f0eaa109ca87375822c6cbc3251a",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libc-bin 2.39-0ubuntu8.12 with CVE-2026-100290. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-12-01T10:55:17.074Z",
-      "deadline": "2026-12-31T10:55:17.074Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-100290",
-      "package": "libc6",
-      "version": "2.39-0ubuntu8.12",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "51b8d60c9056ecacb39320ddba7d4de1d808f0eaa109ca87375822c6cbc3251a",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libc6 2.39-0ubuntu8.12 with CVE-2026-100290. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-12-01T10:55:17.074Z",
-      "deadline": "2026-12-31T10:55:17.074Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-107161",
-      "package": "libsasl2-2",
-      "version": "2.1.28+dfsg1-5ubuntu3.2",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "1cd4c5c7ca3a46bc9d45725143bc8eeb1144b898717483005884ecc661c2017d",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libsasl2-2 2.1.28+dfsg1-5ubuntu3.2 with CVE-2026-107161. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-12-01T10:55:17.074Z",
-      "deadline": "2026-12-10T19:15:50.358Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-107161",
-      "package": "libsasl2-modules-db",
-      "version": "2.1.28+dfsg1-5ubuntu3.2",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "1cd4c5c7ca3a46bc9d45725143bc8eeb1144b898717483005884ecc661c2017d",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libsasl2-modules-db 2.1.28+dfsg1-5ubuntu3.2 with CVE-2026-107161. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-12-01T10:55:17.074Z",
-      "deadline": "2026-12-10T19:15:50.358Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-107493",
-      "package": "libssl3t64",
-      "version": "3.0.13-0ubuntu3.16",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "51b8d60c9056ecacb39320ddba7d4de1d808f0eaa109ca87375822c6cbc3251a",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libssl3t64 3.0.13-0ubuntu3.16 with CVE-2026-107493. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-12-01T10:55:17.074Z",
-      "deadline": "2026-12-31T10:55:17.074Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-107493",
-      "package": "openssl",
-      "version": "3.0.13-0ubuntu3.16",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "51b8d60c9056ecacb39320ddba7d4de1d808f0eaa109ca87375822c6cbc3251a",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports openssl 3.0.13-0ubuntu3.16 with CVE-2026-107493. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-12-01T10:55:17.074Z",
-      "deadline": "2026-12-31T10:55:17.074Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-115819",
-      "package": "libc-bin",
-      "version": "2.39-0ubuntu8.12",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "0fe885899a391926b246c9ff56271120d4a251ae9b0d9a6995136543fce3295f",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libc-bin 2.39-0ubuntu8.12 with CVE-2026-115819. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-12-01T10:55:17.074Z",
-      "deadline": "2026-12-31T10:55:17.074Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-115819",
-      "package": "libc6",
-      "version": "2.39-0ubuntu8.12",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "0fe885899a391926b246c9ff56271120d4a251ae9b0d9a6995136543fce3295f",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libc6 2.39-0ubuntu8.12 with CVE-2026-115819. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-12-01T10:55:17.074Z",
-      "deadline": "2026-12-31T10:55:17.074Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-121757",
-      "package": "libc-bin",
-      "version": "2.39-0ubuntu8.12",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "0fe885899a391926b246c9ff56271120d4a251ae9b0d9a6995136543fce3295f",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libc-bin 2.39-0ubuntu8.12 with CVE-2026-121757. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-12-01T10:55:17.074Z",
-      "deadline": "2026-12-31T10:55:17.074Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-121757",
-      "package": "libc6",
-      "version": "2.39-0ubuntu8.12",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "0fe885899a391926b246c9ff56271120d4a251ae9b0d9a6995136543fce3295f",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libc6 2.39-0ubuntu8.12 with CVE-2026-121757. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-12-01T10:55:17.074Z",
-      "deadline": "2026-12-31T10:55:17.074Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-121758",
-      "package": "libc-bin",
-      "version": "2.39-0ubuntu8.12",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "9b4576b54ae03bb920cac4c38e14b8595fcbb6810305a6576064e84b33776d7d",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libc-bin 2.39-0ubuntu8.12 with CVE-2026-121758. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-12-01T10:55:17.074Z",
-      "deadline": "2026-12-31T10:55:17.074Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-121758",
-      "package": "libc6",
-      "version": "2.39-0ubuntu8.12",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "9b4576b54ae03bb920cac4c38e14b8595fcbb6810305a6576064e84b33776d7d",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libc6 2.39-0ubuntu8.12 with CVE-2026-121758. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-12-01T10:55:17.074Z",
-      "deadline": "2026-12-31T10:55:17.074Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-124024",
-      "package": "libc-bin",
-      "version": "2.39-0ubuntu8.12",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "9b4576b54ae03bb920cac4c38e14b8595fcbb6810305a6576064e84b33776d7d",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libc-bin 2.39-0ubuntu8.12 with CVE-2026-124024. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-12-01T10:55:17.074Z",
-      "deadline": "2026-12-31T10:55:17.074Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-124024",
-      "package": "libc6",
-      "version": "2.39-0ubuntu8.12",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "9b4576b54ae03bb920cac4c38e14b8595fcbb6810305a6576064e84b33776d7d",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libc6 2.39-0ubuntu8.12 with CVE-2026-124024. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-12-01T10:55:17.074Z",
-      "deadline": "2026-12-31T10:55:17.074Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-126765",
-      "package": "libc-bin",
-      "version": "2.39-0ubuntu8.12",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "51b8d60c9056ecacb39320ddba7d4de1d808f0eaa109ca87375822c6cbc3251a",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libc-bin 2.39-0ubuntu8.12 with CVE-2026-126765. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-12-01T10:55:17.074Z",
-      "deadline": "2026-12-31T10:55:17.074Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-126765",
-      "package": "libc6",
-      "version": "2.39-0ubuntu8.12",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "51b8d60c9056ecacb39320ddba7d4de1d808f0eaa109ca87375822c6cbc3251a",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libc6 2.39-0ubuntu8.12 with CVE-2026-126765. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-12-01T10:55:17.074Z",
-      "deadline": "2026-12-31T10:55:17.074Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-127039",
-      "package": "libgnutls30t64",
-      "version": "3.8.3-1.1ubuntu3.6",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "d5e700b193b5f8bd5ecc72eb30cdd3af2442f5727c6cb3712ef32a964a99c9c5",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libgnutls30t64 3.8.3-1.1ubuntu3.6 with CVE-2026-127039. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-12-01T10:55:17.074Z",
-      "deadline": "2026-12-31T10:55:17.074Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-127040",
-      "package": "libgnutls30t64",
-      "version": "3.8.3-1.1ubuntu3.6",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "d5e700b193b5f8bd5ecc72eb30cdd3af2442f5727c6cb3712ef32a964a99c9c5",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libgnutls30t64 3.8.3-1.1ubuntu3.6 with CVE-2026-127040. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-12-01T10:55:17.074Z",
-      "deadline": "2026-12-31T10:55:17.074Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-137067",
-      "package": "libxml2",
-      "version": "2.9.14+dfsg-1.3ubuntu3.10",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "9b4576b54ae03bb920cac4c38e14b8595fcbb6810305a6576064e84b33776d7d",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libxml2 2.9.14+dfsg-1.3ubuntu3.10 with CVE-2026-137067. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-12-01T10:55:17.074Z",
-      "deadline": "2026-12-31T10:55:17.074Z",
-      "issue": "https://github.com/Optidigi/siteinabox/issues/136",
-      "sources": [
-        "scanner-release"
-      ]
-    },
-    {
-      "scope": "image:exchange-worker",
-      "id": "CVE-2026-137068",
-      "package": "libxml2",
-      "version": "2.9.14+dfsg-1.3ubuntu3.10",
-      "severity": "moderate",
-      "paths": [
-        "os-packages"
-      ],
-      "factsHash": "9b4576b54ae03bb920cac4c38e14b8595fcbb6810305a6576064e84b33776d7d",
-      "state": "under_investigation",
-      "reason": "Current exact-image inventory reports libxml2 2.9.14+dfsg-1.3ubuntu3.10 with CVE-2026-137068. Retained for owned remediation; no absence-of-exploitability claim.",
-      "reviewOwner": "Optidigi security maintainer",
-      "reviewedAt": "2026-12-01T10:55:17.074Z",
-      "deadline": "2026-12-31T10:55:17.074Z",
       "issue": "https://github.com/Optidigi/siteinabox/issues/136",
       "sources": [
         "scanner-release"
