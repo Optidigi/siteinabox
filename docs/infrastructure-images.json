@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-11-30",
+  "checkedAt": "2026-12-01",
   "evidenceKind": "official image manifests and Action release identities; not deployment approval or completed verification",
   "verificationPlatform": "linux/amd64",
   "images": {
@@ -36,17 +36,17 @@
     },
     "postgres": {
       "version": "18.6",
-      "reference": "docker.io/library/postgres:18.6-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5",
+      "reference": "docker.io/library/postgres:18.6-alpine@sha256:9ba53c7d41ea093baf5c1ba635ba5434c4f979880527d49bb7d9237d3193085b",
       "platforms": [
         {
-          "digest": "sha256:3b0ef735388b2cb097fc29b8bb421d86d57d0ddbe7aa1fbd6493e06d65028503",
+          "digest": "sha256:300ebd02c6d4de9ee27ad7f6855d5d21b4d3a4a5117767c1197d284c635d9736",
           "platform": {
             "architecture": "amd64",
             "os": "linux"
           }
         },
         {
-          "digest": "sha256:827374cd5bc47aa237d78957c0117c8ba68a2114db3cb8e78a883554959d4cba",
+          "digest": "sha256:6e0fed84616720849d95cafaeb6e8107bc77049001b8d17dcbd6f91594b6bd50",
           "platform": {
             "architecture": "arm",
             "os": "linux",
@@ -54,7 +54,7 @@
           }
         },
         {
-          "digest": "sha256:bc2831f167ab9b2b8d3d5cfe2212a873de899494d1d9c5e7b63b2f8927ebc8b3",
+          "digest": "sha256:dbafedd653c8880f185e46c0869a2e6eb379fc58b712749e920e9caefdf2de6a",
           "platform": {
             "architecture": "arm",
             "os": "linux",
@@ -62,7 +62,7 @@
           }
         },
         {
-          "digest": "sha256:b1c1673a890fba8fae71d37210b4fd9a0b5cd0df8bb994a6bcc01d9cf8e1670c",
+          "digest": "sha256:c935aff069a7bbe5c286411a08e9678850d79be7848b190a0e4637b266478626",
           "platform": {
             "architecture": "arm64",
             "os": "linux",
@@ -70,28 +70,28 @@
           }
         },
         {
-          "digest": "sha256:7c64281cc5c73e4010ccd5623a6171076c3d7994ee9ba780dc27efaf89aa1ab8",
+          "digest": "sha256:9f1419c53b0deb2476883c23ed0a3c02da70a5faac5f404e5b5940f5c0874356",
           "platform": {
             "architecture": "386",
             "os": "linux"
           }
         },
         {
-          "digest": "sha256:7c09d1ec772d675ee19fe6e51904fc8b2202715d17eb33128eb76c572f3e8e90",
+          "digest": "sha256:d2e1012abddff619a7d94f798954b21c89a3eec8b675a6d42d92fcb9f4ccbaac",
           "platform": {
             "architecture": "ppc64le",
             "os": "linux"
           }
         },
         {
-          "digest": "sha256:88162f83ab164f6189aeafa097e38e2c2a58d38e9c1e833f31ef160309b7fb99",
+          "digest": "sha256:bdec2b8b6becba44f2784f311d839c7467b2a128c8bb1e3ef4aaee34bb5479d0",
           "platform": {
             "architecture": "riscv64",
             "os": "linux"
           }
         },
         {
-          "digest": "sha256:4ab73894992a0b6f3534b7ed3ac7ddcc0abb56868ec73158f152ef9e05075893",
+          "digest": "sha256:4650a0dba0065d099f78516e7d64833d7103cefff54127ca4fe982e15d6fe4b7",
           "platform": {
             "architecture": "s390x",
             "os": "linux"
@@ -99,7 +99,7 @@
         }
       ],
       "verificationOnly": false,
-      "createdAt": "2026-10-21T22:56:40.8228104Z"
+      "createdAt": "2026-11-05T19:08:30.016975331Z"
     },
     "postgres-rehearsal-baseline": {
       "version": "18.4",
@@ -169,17 +169,17 @@
     },
     "nginx": {
       "version": "1.31.8",
-      "reference": "docker.io/library/nginx:1.31.8-alpine@sha256:1ef7ca94d7879df82421428ce13bd1eaa412404953859cf7a5b6512c25e67a60",
+      "reference": "docker.io/library/nginx:1.31.8-alpine@sha256:fed7e14be83cbd2661a75cdc5b872d936cf155d46c327084d30b8df19ae88d72",
       "platforms": [
         {
-          "digest": "sha256:2db7d28517d1fba17c2da3210395f7be11a11b419246ad0da2edf782af72f367",
+          "digest": "sha256:697b0b156c70b91130853fd0675c6be36665939d5f93dce2686be04b4c3f98a8",
           "platform": {
             "architecture": "amd64",
             "os": "linux"
           }
         },
         {
-          "digest": "sha256:303db0a524d3901d7deb2d8af94161b0a03ef9ac4ac7c4b83cf29befe22e76ce",
+          "digest": "sha256:4e57cc6f25c92d88b452640a71db9b9072e1df98ba3ef613bb283e4aac6f24f4",
           "platform": {
             "architecture": "arm",
             "os": "linux",
@@ -187,7 +187,7 @@
           }
         },
         {
-          "digest": "sha256:10eaf262ab53a512dda788555cd7d03c61262ee7a68e922ab59cb2ef574b3c12",
+          "digest": "sha256:5edef85cdd6855583a40db984c1c8a2ac16f0b216badffdbb462398c8ed94613",
           "platform": {
             "architecture": "arm",
             "os": "linux",
@@ -195,7 +195,7 @@
           }
         },
         {
-          "digest": "sha256:41c8801e327f9c60c47aa700390ea5cf1862a6852bd27d103ba2cac41a7d6ec7",
+          "digest": "sha256:5e3f1baf6e6505e8bc2b7ba50c790f94bb189b5e96c0ab2298fc745081c519a3",
           "platform": {
             "architecture": "arm64",
             "os": "linux",
@@ -203,21 +203,28 @@
           }
         },
         {
-          "digest": "sha256:155035959fcc4f1ff1409803cc9e1b61ca0953ca60729229eb05891f17954b46",
+          "digest": "sha256:4c06f4f7e50bf59432b0cc090272efa2b3874447b0be79e62962942edc8be248",
           "platform": {
             "architecture": "386",
             "os": "linux"
           }
         },
         {
-          "digest": "sha256:70a21d46f8df2d17241a6671cf55f6b6796b45f9297fc92bd630b3b7534a3bcd",
+          "digest": "sha256:bd0d324b73443ce81a472507eb64eace8d399382b41bb9a9c6bfcfc4604caaf9",
           "platform": {
             "architecture": "ppc64le",
             "os": "linux"
           }
         },
         {
-          "digest": "sha256:82ba4ea9d6c55e335eaa4886f55921aa0b19f303c0edfa48a72915e4d41e6d27",
+          "digest": "sha256:5feeb5410017689679ff41b606056d7a2a1482623ecfe82c4e79b5e358362d32",
+          "platform": {
+            "architecture": "riscv64",
+            "os": "linux"
+          }
+        },
+        {
+          "digest": "sha256:af0743408d7d4484779f042ae6d64981dbcc33e4752b643fb483fdbd0b396b99",
           "platform": {
             "architecture": "s390x",
             "os": "linux"
@@ -225,7 +232,7 @@
         }
       ],
       "verificationOnly": false,
-      "createdAt": "2026-10-21T23:23:41.2514755Z"
+      "createdAt": "2026-11-05T19:55:10.705521378Z"
     },
     "cloudflared": {
       "version": "2026.10.5",
@@ -418,7 +425,7 @@
   },
   "nativeBuilder": {
     "version": "1.27.4",
-    "reference": "docker.io/library/golang:1.27.4-alpine@sha256:0a5f7fe796599ff487605987432e7619ae45beeb2fba4c2ce0b907879932aebf",
+    "reference": "docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280",
     "platforms": [
       {
         "digest": "sha256:ea30e25680a5470bac02b08bb0e0a735fb75bd0ab7d431b9b95ee0abef362586",
@@ -462,6 +469,13 @@
         "digest": "sha256:ae80c89e4dbdc28b7ab4ade2a893e45d001bbf63b219decfd697fea9b2fd4225",
         "platform": {
           "architecture": "ppc64le",
+          "os": "linux"
+        }
+      },
+      {
+        "digest": "sha256:5eced6a231fc86afea366e88572150b4a98084136e4729245a6e6884efe98c9e",
+        "platform": {
+          "architecture": "riscv64",
           "os": "linux"
         }
       },
