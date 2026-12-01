@@ -1,29 +1,38 @@
 # Dependency and release security
 
-The owner approved `production-risk-v1` on 2026-10-28. The implementation and
-qualification are in progress on the modernization branch. The historical
-zero-enumeration policy is retained in [historical receipts](dependency-security-history.md).
+The owner approved `production-risk-v2` on 2026-12-01. It replaces `production-risk-v1`
+(2026-10-28), which required a version- and text-bound record for every finding and turned CI
+red on every upstream package rebuild or advisory edit. The historical zero-enumeration policy is
+retained in [historical receipts](dependency-security-history.md).
 
 ## One decision
 
 `scripts/release-risk.mjs` owns the risk decision. Source and image validators
-check evidence and bind findings to accountable dispositions, then invoke it.
-Publication performs complete validation before registry login; it does not
-maintain a second array-length or manual-status interpretation.
+check evidence, then invoke it. CI fails on finding blockers; publication fails on
+every blocker (findings plus required verification and coverage).
 
-- Applicable or unresolved high/critical findings block, with or without a fix.
-- Known-exploited findings at any severity block unless current scoped evidence
-  proves this exact product is not affected.
-- Unknown severity, missing required analysis/version coverage, unsupported OS,
-  failed required tests and invalid provenance block.
-- Moderate/low risks remain visible with an owner, linked issue and review
-  deadline bounded to 30/90 days. An overdue record blocks again.
-- `not_affected` or `fixed` needs justification, enrolled primary evidence and
-  exact scope/platform/component/advisory bindings. Changed bytes or affected
-  ranges invalidate it. There is no wildcard suppression or automatic exception.
+| Finding | Effect |
+|---|---|
+| Known-exploited (CISA catalog, matched through advisory aliases), any severity | Blocks |
+| Alias coverage unresolved (known-exploited status cannot be checked) | Blocks |
+| High/critical with a fixed version available | Blocks: upgrade |
+| High/critical/unknown without a fix | Blocks unless a current exception record exists |
+| Moderate/low/info, with or without a fix | Never blocks; reported as `tracked` |
+| Analysis/coverage gaps (native analysis, unversioned components, worker mapping) | Block publication, not CI |
 
-No high/critical risk exception has been granted. Such exceptions require a
-separate explicit owner decision; the evaluator does not manufacture one.
+- An exception record names the owner, a reason, an `https://` issue and a deadline at most
+  30 days after review. It expires; an expired exception blocks again.
+- A `not_affected`/`fixed` claim still needs exact scoped evidence (scope, platform, component
+  fingerprint, advisory semantics) and a review window of at most 90 days.
+- Records are keyed by scope + advisory + package. A package rebuild to a new version, new paths
+  or an edited advisory text does not invalidate a record. Records whose finding disappeared
+  are reported as `staleDispositions` and can be deleted at leisure; they never block.
+- Publisher pins (`role: pin`) are still hash-checked; advisory and monitor facts are inputs,
+  not review triggers.
+- There is no wildcard suppression. No high/critical exception has been granted.
+
+Base images are refreshed by Renovate's weekly "reviewed base images" PR and the Alpine security
+floors use `>=`, so upstream fixes arrive without manual pinning.
 
 ## Evidence and scope
 
@@ -157,11 +166,11 @@ later than the 2.10.0-r0 security fix recorded on 2026-11-04.
 
 Fixed in the images, with no disposition recorded:
 
-- CMS and renderer: the Alpine `libcrypto3` and `libssl3` packages are pinned to
+- CMS and renderer: the Alpine `libcrypto3` and `libssl3` packages have a floor of
   3.5.9-r1 (CVE-2026-88822, CVE-2026-88823, CVE-2026-95691, CVE-2026-95692,
   CVE-2026-107496). This does not change the OpenSSL 3.5.9 built into the Node
   runtime, which the scanner does not report; that needs a Node release.
-- CMS and renderer: `zlib` pinned to 1.4-r0 (CVE-2026-4738); its two dispositions are
+- CMS and renderer: `zlib` floor 1.4-r0 (CVE-2026-4738); its two dispositions are
   removed (issue #167).
 - cloudflared: OpenTelemetry Go moves from 1.45.0 to 1.47.0 in the derived module
   graph (CVE-2026-128085). The same resolution adds `otel/log` and moves testify to

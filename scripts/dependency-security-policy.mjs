@@ -1,6 +1,6 @@
 import { canonicalHash } from "./image-artifact.mjs"
 import { dependencyImageApplications } from "./image-evidence.mjs"
-import { evaluateReleaseRisk, reviewedRiskItems, securityFacts } from "./release-risk.mjs"
+import { dispositionKey, evaluateReleaseRisk, reviewedRiskItems, securityFacts } from "./release-risk.mjs"
 const severities = ["info", "low", "moderate", "high", "critical"]
 const hashPattern = /^[a-f0-9]{64}$/
 const text = (value) => typeof value === "string" && value.trim().length > 0
@@ -14,30 +14,25 @@ function paths(value) {
   return [...new Set(value)].sort()
 }
 
+/** Records are only exceptions (high/critical/unknown without a fix) and not_affected/fixed claims.
+ *  Keyed by scope + advisory + package; version and advisory text are informational. */
 export function reviewedDispositions(record, scopes, facts) {
   const allowed = ["full", "production", ...dependencyImageApplications.map(app => "image:" + app)]
-  if (record?.schemaVersion !== 3 || record.policy !== "production-risk-v1" || !Array.isArray(record.findings)) throw new Error("Approved canonical risk policy is missing")
+  if (record?.schemaVersion !== 4 || record.policy !== "production-risk-v2" || !Array.isArray(record.findings)) throw new Error("Approved canonical risk policy is missing")
   const all = new Map()
   for (const row of record.findings) {
-    if (!row || !allowed.includes(row.scope) || !text(row.id) || !text(row.package) || !text(row.version) || ![...severities, "unknown"].includes(row.severity) || all.has(identity(row)) ||
+    if (!row || !allowed.includes(row.scope) || !text(row.id) || !text(row.package) || all.has(dispositionKey(row)) ||
         !["affected", "under_investigation", "not_affected", "fixed"].includes(row.state) || !text(row.reason) || !text(row.reviewOwner) ||
-        !row.sources?.length || row.sources.some(id => !facts.has(id))) throw new Error("Invalid or unknown finding disposition")
-    paths(row.paths); all.set(identity(row), row)
+        (row.sources !== undefined && (!Array.isArray(row.sources) || row.sources.some(id => !facts.has(id))))) throw new Error("Invalid or unknown finding disposition")
+    all.set(dispositionKey(row), row)
   }
   return new Map([...all].filter(([, row]) => scopes.includes(row.scope)))
 }
 
-export function assertReviewedFindings(inventory, reviews) {
-  const seen = new Set()
-  for (const finding of inventory) {
-    const row = reviews.get(identity(finding))
-    if (!row || row.severity !== finding.severity || !equal(paths(row.paths), finding.paths) ||
-        (finding.factsHash !== undefined && row.factsHash !== finding.factsHash)) {
-      throw new Error("New or changed advisory requires review: " + identity(finding))
-    }
-    seen.add(identity(finding))
-  }
-  if (seen.size !== reviews.size) throw new Error("Stale advisory dispositions require fresh review")
+/** Records whose finding is gone. Reported, never blocking: delete them when convenient. */
+export function staleDispositions(inventory, reviews) {
+  const live = new Set(inventory.map(dispositionKey))
+  return [...reviews.keys()].filter(key => !live.has(key))
 }
 
 export function validatePublisherConstraints(record, actual) {
@@ -83,7 +78,7 @@ export function normalizeAudit(audit, scope = "full") {
     for (const finding of advisory.findings) {
       if (!/^\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(finding?.version ?? "")) throw new Error("Invalid advisory package version")
       const row = { scope, id: advisory.github_advisory_id, package: advisory.module_name,
-        version: finding.version, severity: advisory.severity, ...(Array.isArray(advisory.cves) ? { aliases: [...new Set(advisory.cves)].sort() } : {}), paths: paths(finding.paths) }
+        version: finding.version, severity: advisory.severity, fixAvailable: text(advisory.patched_versions) && advisory.patched_versions !== "<0.0.0", ...(Array.isArray(advisory.cves) ? { aliases: [...new Set(advisory.cves)].sort() } : {}), paths: paths(finding.paths) }
       if (seen.has(identity(row))) throw new Error("Duplicate advisory inventory finding")
       seen.add(identity(row)); rows.push(row)
     }
@@ -104,14 +99,15 @@ export function validateDependencyReview({ record, graphHash, configurationHash,
   }
   for (const descriptor of record.publisherFacts) {
     const fact = current.get(descriptor.id)
-    if (!fact || fact.url !== descriptor.url || !["pin", "advisory", "monitor"].includes(descriptor.role) || (descriptor.role !== "monitor" && canonicalHash(securityFacts(fact.facts)) !== descriptor.securityHash)) throw new Error("Selected publisher or advisory semantics changed; review required")
+    if (!fact || fact.url !== descriptor.url || !["pin", "advisory", "monitor"].includes(descriptor.role) || (descriptor.role === "pin" && canonicalHash(securityFacts(fact.facts)) !== descriptor.securityHash)) throw new Error("Selected publisher pin changed; review required")
   }
   if (current.size !== record.publisherFacts.length) throw new Error("Unreviewed publisher evidence present")
   const reviewed = reviewedDispositions(record, ["full", "production"], new Set(current.keys()))
   const inventory = [normalizeAudit(audits?.full, "full"), normalizeAudit(audits?.production, "production")].flat()
-  assertReviewedFindings(inventory, reviewed)
+  const stale = staleDispositions(inventory, reviewed)
   const items = reviewedRiskItems(inventory, reviewed, { facts, binding: finding => ({ scope: finding.scope, platform: "source", fingerprint: canonicalHash({ graphHash, configurationHash }) }) })
   const decision = evaluateReleaseRisk({ items, now })
-  if (release && decision.releaseBlocked) throw new Error("Release blocked by source risk: " + decision.blockers.map(item => item.id).join(", "))
-  return { reviewedFindings: inventory.length, ...decision }
+  const blocking = release ? decision.blockers : decision.findingBlockers
+  if (blocking.length) throw new Error((release ? "Release" : "CI") + " blocked by source risk: " + blocking.map(item => item.id + " (" + item.reason + ")").join(", "))
+  return { reviewedFindings: inventory.length, staleDispositions: stale, ...decision }
 }

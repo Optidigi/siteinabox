@@ -64,7 +64,7 @@ ENV SIAB_BUILD_REVISION=${SIAB_BUILD_REVISION}
 ENV HOSTNAME=0.0.0.0
 ENV PORT=3000
 # Security floors above the pinned base image; drop once the base ships them.
-RUN apk add --no-cache --upgrade bind-tools wget libcrypto3=3.5.9-r1 libssl3=3.5.9-r1 zlib=1.4-r0
+RUN apk add --no-cache --upgrade bind-tools wget 'libcrypto3>=3.5.9-r1' 'libssl3>=3.5.9-r1' 'zlib>=1.4-r0'
 # Production starts direct Node; package managers remain build-stage-only.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
     /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
