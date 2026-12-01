@@ -1,4 +1,12 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>Optidigi/renovate-config"]
+  "extends": ["github>Optidigi/renovate-config"],
+  "packageRules": [
+    {
+      "description": "Base images are pinned twice: in Dockerfiles/Compose/CI and in the reviewed inventory docs/infrastructure-images.json (reference, platform digests, createdAt). Renovate can only change the first, so bundle all of them into one weekly PR; it stays red until the inventory is refreshed in that PR.",
+      "matchDatasources": ["docker"],
+      "groupName": "reviewed base images",
+      "schedule": ["* 0-6 * * 1"]
+    }
+  ]
 }
