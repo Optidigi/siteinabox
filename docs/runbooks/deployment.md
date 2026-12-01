@@ -1,5 +1,7 @@
 # Production Deploy Runbook — SiteInABox platform
 
+> **Production runs from Optidigi/infra since 30 November 2026.** See [production-server.md](production-server.md) for how it runs, releases and protects the origin now. The steps below describe the earlier, manually installed setup.
+
 ## Overview
 
 This runbook walks a fresh production VPS to a healthy `https://admin.siteinabox.nl`
