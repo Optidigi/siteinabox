@@ -9,7 +9,7 @@ import { isDeepStrictEqual } from "node:util"
 import { sha256File } from "./image-artifact.mjs"
 import { validateImageInventory, imageInventoryStatus, NativeAnalysisIncompleteError, requiredImageAnalysisTypes } from "./dependency-image-evidence.mjs"
 import { infrastructure } from "./infrastructure-images.mjs"
-import { reviewedDispositions, assertReviewedFindings } from "./dependency-security-policy.mjs"
+import { reviewedDispositions, staleDispositions } from "./dependency-security-policy.mjs"
 
 export { dependencyImageApplications } from "./image-evidence.mjs"
 const digest = (value) => createHash("sha256").update(JSON.stringify(value)).digest("hex")
@@ -47,7 +47,7 @@ export function imageReviewFindings(images) {
         severity: "unknown", paths }, { files: image.nativeInventory.files.filter((file) => image.analysisGaps.missingTargets.includes(file.path)) })
     }
   }
-  return [...grouped.values()].map(({ facts, ...row }) => ({ ...row,
+  return [...grouped.values()].map(({ facts, ...row }) => ({ ...row, fixAvailable: facts.some(fact => typeof fact.fixedVersion === "string" && fact.fixedVersion.length > 0),
     factsHash: canonicalHash(facts.map(securityFacts).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))) })).sort((a, b) => identity(a).localeCompare(identity(b)))
 }
 
@@ -102,7 +102,7 @@ export function validateImageReview(record, images, release = false, facts = [],
   const scopes = dependencyImageApplications.map(app => "image:" + app)
   const rows = reviewedDispositions(record, scopes, new Set(facts.map(fact => fact.id)))
   const inventory = imageReviewFindings(images)
-  assertReviewedFindings(inventory, rows)
+  const stale = staleDispositions(inventory, rows)
   const items = reviewedRiskItems(inventory, rows, { facts, binding: finding => {
     const image = images.find(image => "image:" + image.application === finding.scope)
     return { scope: finding.scope, platform: "linux/" + image.runtimePlatform.architecture, fingerprint: nativeReviewFingerprint(image) }
@@ -113,6 +113,7 @@ export function validateImageReview(record, images, release = false, facts = [],
     { id: image.application + ":supported-os", status: image.osEndOfLife === false ? "passed" : "unknown" },
   ])
   const decision = evaluateReleaseRisk({ items, requirements, now })
-  if (release && decision.releaseBlocked) throw new Error("Release blocked by image risk/coverage: " + decision.blockers.map(item => item.id).join(", "))
-  return { reviewedFindings: inventory.length, ...decision }
+  const blocking = release ? decision.blockers : decision.findingBlockers
+  if (blocking.length) throw new Error((release ? "Release" : "CI") + " blocked by image risk/coverage: " + blocking.map(item => item.id + " (" + item.reason + ")").join(", "))
+  return { reviewedFindings: inventory.length, staleDispositions: stale, ...decision }
 }

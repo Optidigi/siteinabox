@@ -9,20 +9,28 @@ function fixture() {
     runtimePlatform: { architecture: "amd64", os: "alpine", version: "3.24.3" }, nativeInventory: { files: [], ...(application === "exchange-worker" ? { workerRuntime: { inventory: { files: [] } } } : {}) },
     analysisGaps: null, inventory: { findings: [], unversionedPackages: [] } }))
   images[0].inventory.findings.push({ id: "CVE-fixture", package: "fixture", version: "1.0.0", severity: "high", paths: ["app/fixture"], fixedVersion: "1.1.0", source: "https://example.test/advisory", modifiedAt: "yesterday", references: ["https://old.test"] })
-  const record = { schemaVersion: 3, policy: "production-risk-v1", findings: imageReviewFindings(images).map(row => ({ ...row, state: "under_investigation", reason: "Package present; applicability under review", reviewOwner: "security owner", reviewedAt: "2026-10-20T00:00:00Z", deadline: "2026-10-27T00:00:00Z", issue: "https://example.test/issues/1", sources: ["primary"] })) }
+  const record = { schemaVersion: 4, policy: "production-risk-v2", findings: imageReviewFindings(images).map(row => ({ ...row, state: "under_investigation", reason: "Package present; applicability under review", reviewOwner: "security owner", reviewedAt: "2026-10-20T00:00:00Z", deadline: "2026-10-27T00:00:00Z", issue: "https://example.test/issues/1", sources: ["primary"] })) }
   const evaluate = (release = false) => validateImageReview(record, images, release, facts, now)
   return { images, record, facts, evaluate }
 }
-test("reviewed high-risk inventory never implies release clearance", () => {
-  const x = fixture(); assert.equal(x.evaluate().releaseBlocked, true); assert.throws(() => x.evaluate(true), /Release blocked/)
+test("a high finding with a fix blocks CI and release (upgrade)", () => {
+  const x = fixture(); assert.throws(() => x.evaluate(), /CI blocked.*fix available/); assert.throws(() => x.evaluate(true), /Release blocked/)
 })
-test("new findings, fixes, paths, selected severities and missing scope require triage", () => {
-  for (const change of [x => x.images.pop(), x => x.images[0].inventory.findings[0].paths.push("new/path"), x => { x.images[0].inventory.findings[0].fixedVersion = "1.2.0" }, x => { x.record.findings[0].severity = "low" }, x => { x.record.findings = [] }]) { const x = fixture(); change(x); assert.throws(() => x.evaluate()) }
+test("a high finding without a fix passes with a current exception and blocks without one", () => {
+  const x = fixture(); x.images[0].inventory.findings[0].fixedVersion = null
+  assert.equal(x.evaluate(true).releaseBlocked, false)
+  x.record.findings = []; assert.throws(() => x.evaluate(), /exception/)
+})
+test("moderate/low image findings and package rebuilds never need triage", () => {
+  const x = fixture(); x.record.findings = []
+  Object.assign(x.images[0].inventory.findings[0], { severity: "medium", version: "1.0.1", paths: ["app/fixture", "new/path"] })
+  const result = x.evaluate(true); assert.equal(result.releaseBlocked, false); assert.equal(result.tracked.length, 1)
+  x.images.pop(); assert.throws(() => x.evaluate())
 })
 test("informational reference changes retain raw audit data without invalidating identical risk semantics", () => {
   const x = fixture(); const before = imageReviewFindings(x.images)
   Object.assign(x.images[0].inventory.findings[0], { references: ["https://new.test"], modifiedAt: "today" })
-  assert.deepEqual(imageReviewFindings(x.images), before); assert.equal(x.evaluate().releaseBlocked, true)
+  assert.deepEqual(imageReviewFindings(x.images), before); assert.throws(() => x.evaluate(), /fix available/)
 })
 test("complete zero-finding bundles qualify without a permanent manual block", () => {
   const x = fixture(); x.images[0].inventory.findings = []; x.record.findings = []
@@ -33,17 +41,17 @@ test("missing required coverage blocks even when findings have nonaffected evide
   x.images[1].analysisGaps = { missingTargets: ["app/esbuild"], missingTypes: [] }
   x.images[1].nativeInventory.files.push({ path: "app/esbuild", sha256: "a".repeat(64) })
   x.record.findings = imageReviewFindings(x.images).map(row => ({ ...row, state: "under_investigation", reason: "Unknown target coverage", reviewOwner: "security owner", sources: ["primary"], reviewedAt: "2026-10-20T00:00:00Z", deadline: "2026-10-27T00:00:00Z" }))
-  assert.equal(x.evaluate().releaseBlocked, true); assert.throws(() => x.evaluate(true))
+  assert.equal(x.evaluate().releaseBlocked, true); assert.equal(x.evaluate().findingBlockers.length, 0); assert.throws(() => x.evaluate(true))
 })
 test("nonaffected evidence invalidates on changed platform, advisory or exact component bytes", () => {
   for (const change of [x => { x.images[0].runtimePlatform.architecture = "arm64" }, x => { x.facts[0].facts.affected = [{ range: "<2.0.0" }] }, x => { x.images[0].nativeInventory.bundledScripts = [{ path: "app/dist-runtime/helper.mjs", sha256: "c".repeat(64) }] }]) {
     const x = fixture(); const row = x.record.findings[0]
-    const reviews = new Map([[JSON.stringify([row.scope, row.id, row.package, row.version]), row]])
+    const reviews = new Map([[JSON.stringify([row.scope, row.id, row.package]), row]])
     const binding = reviewedRiskItems(imageReviewFindings(x.images), reviews, { facts: x.facts, binding: finding => ({ scope: finding.scope, platform: "linux/amd64", fingerprint: nativeReviewFingerprint(x.images[0]) }) })[0].binding
     row.state = "not_affected"
     row.evidence = { binding, justification: "Primary vendor confirms target is unaffected", sources: ["primary"] }
     assert.equal(x.evaluate(true).releaseBlocked, false)
-    change(x); assert.equal(x.evaluate().releaseBlocked, true)
+    change(x); assert.throws(() => x.evaluate(), /CI blocked/)
   }
 })
 test("worker duplicate/alternate files and mapping gaps remain explicit", () => {
