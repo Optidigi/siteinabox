@@ -44,7 +44,7 @@ export async function inspectCiEvidence(directory, expected) {
   const inputs = await dependencyIdentities(root)
   assert.equal(source.graphHash, inputs.graph.sha256); assert.equal(source.configurationHash, inputs.configuration.sha256)
   validatePublisherConstraints(policy, source.publisherVersions)
-  const sourceResult = validateDependencyReview({ record: policy, ...source })
+  const sourceResult = validateDependencyReview({ record: policy, ...source, unavailable: source.unavailable ?? [] })
   const staging = await mkdtemp(join(tmpdir(), "siab-ci-receipts-"))
   try {
     const names = new Set()
@@ -62,7 +62,7 @@ export async function inspectCiEvidence(directory, expected) {
     }
     assert(Array.isArray(receipt.images) && receipt.images.length === imageApplications.length, "Aggregate must contain exactly every publishable image")
     const images = await loadDependencyImages(staging, receipt.sourceSHA)
-    const imageResult = validateImageReview(policy, images, false, source.facts)
+    const imageResult = validateImageReview(policy, images, "ci", source.facts, Date.now(), new Set((source.unavailable ?? []).map(entry => entry.id)))
     assert.deepEqual(readiness.source, sourceResult); assert.deepEqual(readiness.images, imageResult)
     return { sourceSHA: receipt.sourceSHA, pullRequestHeadSHA: expected.head, runId: expected.run, runAttempt: expected.attempt,
       source: sourceResult, images: imageResult, releaseCleared: false,

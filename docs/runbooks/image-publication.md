@@ -94,8 +94,10 @@ requires:
   completed green; missing, failed, cancelled or skipped work blocks;
 - for each of the six images, archive bytes, source, image, run and attempt that
   match the CI evidence, a passed packaged smoke and publishable build inputs;
-- the dependency release gate (`--release`) over a fresh rescan of all six
-  archives.
+- the dependency publication gate (`--mode publish`) over a fresh rescan of all
+  six archives. It blocks on known-exploited or critical production/image
+  findings, coverage gaps and unreachable external sources. Other high findings
+  only warn here; they block the release to `:stable`.
 
 `node scripts/publish-image.mjs push` then re-checks each archive, loads it,
 checks the loaded image ID against the archive identity and pushes
@@ -110,7 +112,26 @@ moves: it re-tags the `sha-<commit>` manifests of one commit as `:stable` (same
 digests, no rebuild) and moves the git tag `stable`. Run it from Actions for
 current main or a chosen commit (an older commit is a rollback), push a `v*` tag,
 or let the weekday schedule release Renovate-only changes once their CI is green.
+Before re-tagging, its dependency release gate scans the commit's `sha-<commit>`
+images and dependencies (`--mode release`) and blocks on unwaived high findings
+too; see [what blocks where](../dependency-security.md#what-blocks-where). The
+Release step retags only the digests the gate scanned. A `v*` tag runs the
+workflow file of the tagged commit, so tagging a commit from before the gate
+releases it ungated; use Actions → release instead.
 See [production server](production-server.md#releasing).
+
+### Emergency rollback past the dependency gate
+
+A rollback to an older commit can fail the gate on today's advisories or
+security floors. If production must roll back anyway:
+
+1. Actions → release → Run workflow, with `commit` set to the commit to restore.
+2. Set `override_reason` to why, including the incident or issue link.
+
+The gate still scans and reports. It doesn't block. Your name, the reason and the
+findings are written to the run summary, a warning annotation and the
+`dependency-release-gate` artifact. Then fix forward or add waivers. The override
+is ignored on scheduled runs and tag pushes.
 
 ## Public publisher metadata and quota resets
 
@@ -122,7 +143,10 @@ Authenticated access can be IP-restricted even when
 [anonymous public access is supported](https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-allowed-ip-addresses-for-your-organization).
 Do not add credentials, switch endpoints/IPs to evade a limit, or replace fresh
 advisory data with cached facts. Missing/invalid reset headers, an excessive wait,
-a second failed request and ordinary permission refusals fail closed.
+a second failed request and ordinary permission refusals fail closed. Network
+errors, timeouts, 5xx and unexplained 429 responses are first retried with
+backoff. Only canonical CI (`SIAB_EXTERNAL_FETCH=warn`) may then continue with a
+warning; publication and release fail closed.
 
 The publication job is bounded to 90 minutes to accommodate that
 provider reset plus archive verification. No freshness, risk or archive

@@ -19,6 +19,11 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # External sources (publisher APIs, advisory feeds, scanner downloads) are retried with backoff. If one stays
+  # unreachable, CI continues with a warning; publish-images and release.yml fail closed instead.
+  SIAB_EXTERNAL_FETCH: warn
+
 jobs:
   package-quality:
     runs-on: ubuntu-latest

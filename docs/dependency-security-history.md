@@ -504,3 +504,19 @@ the eight CMS helper hashes and sizes remain identical to the owning generator.
 All seven deferrals and the October 28 expiry remain unchanged. The owned
 PostgreSQL candidate, Cloudflare issues, complete worker security qualification
 and publication integration remain outstanding. Fresh final-source CI is required.
+
+# production-risk-v2 (2026-12-01 to 2026-12-02)
+
+Replaced by production-risk-v3. Under v2, CI failed on every finding blocker:
+
+| Finding | Effect |
+|---|---|
+| Known-exploited (CISA catalog, matched through advisory aliases), any severity | Blocks |
+| Alias coverage unresolved (known-exploited status cannot be checked) | Blocks |
+| High/critical with a fixed version available | Blocks: upgrade |
+| High/critical/unknown without a fix | Blocks unless a current exception record exists |
+| Moderate/low/info, with or without a fix | Never blocks; reported as `tracked` |
+| Analysis/coverage gaps (native analysis, unversioned components, worker mapping) | Block publication, not CI |
+
+Exceptions existed only for high/critical/unknown findings without a fix. Publisher constraints
+pinned the exact specifier and locked versions in addition to the security floor.

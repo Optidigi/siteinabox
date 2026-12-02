@@ -151,9 +151,10 @@ it neither dispatches workflows nor supplies publication clearance.
 ## One promotion producer and a separate release decision
 
 Canonical CI is the sole push-triggered main image and promotion-archive
-producer. Scheduled/manual `dependency-security.yml` still uses the same verifier
-to rebuild for fresh advisory inventories; it retains metadata only and is not
-an eligible promotion source. PR runs retain JSON/raw scanner evidence. Only trusted main runs retain `image-cms`, `image-renderer` and
+producer. Scheduled/manual `dependency-security.yml` does not rebuild: it scans
+the published `:stable` images and reports findings in one tracking issue
+([dependency security](../dependency-security.md#where-each-check-runs)); it is
+not a promotion source. PR runs retain JSON/raw scanner evidence. Only trusted main runs retain `image-cms`, `image-renderer` and
 `image-site` TAR archives for seven days. Landing receives the existing public
 analytics build token only on trusted main; synthetic-input archives remain
 unpublishable. Removing the three duplicate archive producers does not publish

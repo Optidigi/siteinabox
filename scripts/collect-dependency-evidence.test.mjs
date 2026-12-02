@@ -4,15 +4,15 @@ import { mkdtemp, writeFile, mkdir, rm, symlink, chmod } from "node:fs/promises"
 import { execFileSync } from "node:child_process"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { dependencyIdentities, fetchPublisherFact, readPublicPublisherJSON } from "./collect-dependency-evidence.mjs"
+import { ExternalUnavailableError, dependencyIdentities, fetchPublisherFact, readPublicPublisherJSON, retryExternal } from "./collect-dependency-evidence.mjs"
 
 const descriptor = { id: "fixture-release", kind: "npm-version", url: "https://registry.npmjs.org/fixture/1.0.0" }
 test("unavailable or malformed primary evidence never produces a successful fact", async () => {
   const original = globalThis.fetch
   try {
-    for (const response of [new Response("unavailable", { status: 503 }), Response.json({}), new Response("not JSON")]) {
-      globalThis.fetch = async () => response
-      await assert.rejects(fetchPublisherFact(descriptor))
+    for (const response of [() => new Response("unavailable", { status: 503 }), () => Response.json({}), () => new Response("not JSON")]) {
+      globalThis.fetch = async () => response()
+      await assert.rejects(fetchPublisherFact(descriptor, { retryDelays: [0, 0] }))
     }
   } finally { globalThis.fetch = original }
 })
@@ -187,4 +187,23 @@ test("publication also honors Retry-After and refuses an invalid retry budget", 
   assert.deepEqual(waits,[11000])
   for(const maxWaitMs of [-1,NaN,3660001]) await assert.rejects(readPublicPublisherJSON("https://api.github.com/advisories/GHSA-test-test-test",{maxWaitMs}),/budget/)
  }finally{globalThis.fetch=originalFetch}
+})
+
+test("transient publisher failures are retried with backoff; persistent ones are marked unavailable", async () => {
+  const original = globalThis.fetch
+  try {
+    let calls = 0; const waits = []
+    globalThis.fetch = async () => ++calls < 3 ? new Response("busy", { status: 502 }) : Response.json({ ok: true })
+    assert.deepEqual(await readPublicPublisherJSON("https://registry.npmjs.org/fixture/1.0.0", { retryDelays: [5, 10], waitImpl: async ms => { waits.push(ms) } }), { ok: true })
+    assert.equal(calls, 3); assert.deepEqual(waits, [5, 10])
+    calls = 0
+    globalThis.fetch = async () => { calls++; throw new TypeError("fetch failed") }
+    await assert.rejects(readPublicPublisherJSON("https://registry.npmjs.org/fixture/1.0.0", { retryDelays: [0], waitImpl: async () => {} }), ExternalUnavailableError)
+    assert.equal(calls, 2)
+    calls = 0
+    globalThis.fetch = async () => { calls++; return new Response("gone", { status: 404 }) }
+    await assert.rejects(readPublicPublisherJSON("https://registry.npmjs.org/fixture/1.0.0", { retryDelays: [0], waitImpl: async () => {} }), error => !(error instanceof ExternalUnavailableError) && /HTTP 404/.test(error.message))
+    assert.equal(calls, 1)
+  } finally { globalThis.fetch = original }
+  await assert.rejects(retryExternal(async () => { throw new Error("malformed") }, { delays: [0] }), /malformed/)
 })

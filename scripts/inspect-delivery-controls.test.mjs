@@ -28,7 +28,8 @@ test("the proposal binds canonical contexts to the observed Actions app and main
   assert.deepEqual(proposal.bypass_actors, [])
   assert.equal(proposal.enforcement, "active")
   const checks = proposal.rules.find((rule) => rule.type === "required_status_checks").parameters
-  assert.equal(checks.strict_required_status_checks_policy, true)
+  // Branches need not be up to date with main before merging; main's own CI run still gates publication.
+  assert.equal(checks.strict_required_status_checks_policy, false)
   // Browser and image work remain mandatory through the installed required-ci
   // aggregate. Splitting execution must not require changing live branch rules.
   const workflow = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8")

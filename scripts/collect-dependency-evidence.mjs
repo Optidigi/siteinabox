@@ -33,6 +33,27 @@ export async function dependencyIdentities(root) {
   return { graph: await digest(graphFiles), configuration: await digest(configurationFiles) }
 }
 
+/** An external source (publisher API, registry, advisory feed) stayed unreachable after retries. Only CI may
+ *  continue with a warning (SIAB_EXTERNAL_FETCH=warn); publication and release fail closed. */
+export class ExternalUnavailableError extends Error {
+  constructor(message) { super(message); this.name = "ExternalUnavailableError" }
+}
+export const retryDelaysMs = [2000, 8000]
+export const toleratesUnavailable = (env = process.env) => env.SIAB_EXTERNAL_FETCH === "warn"
+
+/** Retry transient failures (thrown ExternalUnavailableError or network errors) with backoff. */
+export async function retryExternal(operation, { delays = retryDelaysMs, waitImpl = delay, label = "external source" } = {}) {
+  for (let attempt = 0; ; attempt += 1) {
+    try { return await operation(attempt) } catch (error) {
+      const transient = error instanceof ExternalUnavailableError || error?.name === "TimeoutError" || error?.name === "AbortError" || error instanceof TypeError
+      if (!transient) throw error
+      if (attempt >= delays.length) throw error instanceof ExternalUnavailableError ? error : new ExternalUnavailableError(label + " unavailable: " + error.message)
+      console.error("Retrying " + label + " in " + delays[attempt] + "ms after: " + error.message)
+      await waitImpl(delays[attempt])
+    }
+  }
+}
+
 function assertPublicGitHubMetadata(url) {
   if (url.protocol !== "https:" || url.username || url.password || url.port || url.search || url.hash) throw new Error("Publisher evidence must use a supported public primary API")
   const primaryRepos = new Set(["aquasecurity/trivy", "nodejs/node", "vitest-dev/vitest", "vitejs/vite", "vercel/next.js", "facebook/react", "payloadcms/payload", "withastro/astro", "mastra-ai/mastra", "nodemailer/nodemailer", "better-auth/better-auth", "pnpm/pnpm", "cloudflare/cloudflared", "postgres/postgres", "nginx/nginx", "evanw/esbuild", "tianon/gosu"])
@@ -43,13 +64,20 @@ function assertPublicGitHubMetadata(url) {
 /** Credential-free first; only confirmed quota exhaustion may use existing CLI auth. */
 export async function readPublicPublisherJSON(url, {
   maxWaitMs = Number(process.env.SIAB_PUBLIC_METADATA_MAX_WAIT_SECONDS ?? 0) * 1000,
-  nowImpl = Date.now, waitImpl = delay,
+  nowImpl = Date.now, waitImpl = delay, retryDelays = retryDelaysMs,
 } = {}) {
   if (!Number.isSafeInteger(maxWaitMs) || maxWaitMs < 0 || maxWaitMs > 3660000) throw new Error("Public metadata wait budget is invalid")
   const parsed = new URL(url)
   if (parsed.hostname === "api.github.com") assertPublicGitHubMetadata(parsed)
-  const anonymous = () => fetch(url, { signal: AbortSignal.timeout(30000), redirect: "error",
-    headers: { Accept: "application/json" } })
+  // Network errors, timeouts, 5xx and unexplained 429 are retried with backoff; quota and permission responses are not.
+  const anonymous = () => retryExternal(async () => {
+    const response = await fetch(url, { signal: AbortSignal.timeout(30000), redirect: "error", headers: { Accept: "application/json" } })
+    if (response.status >= 500 || (response.status === 429 && response.headers.get("x-ratelimit-remaining") !== "0")) {
+      await response.body?.cancel()
+      throw new ExternalUnavailableError("Primary publisher evidence unavailable: " + parsed.href + " HTTP " + response.status)
+    }
+    return response
+  }, { delays: retryDelays, waitImpl, label: parsed.href })
   let response = await anonymous()
   if (parsed.hostname === "api.github.com" && [403, 429].includes(response.status) && response.headers.get("x-ratelimit-remaining") === "0") {
     const reset = response.headers.get("x-ratelimit-reset")
@@ -65,12 +93,16 @@ export async function readPublicPublisherJSON(url, {
       await waitImpl(waitMs)
       response = await anonymous() // One fresh anonymous retry; never bypass an authenticated IP policy.
     } else {
-      return JSON.parse(execFileSync("gh", ["api", parsed.href], { encoding: "utf8", timeout: 30000, maxBuffer: maxOutput }))
+      let output
+      try { output = execFileSync("gh", ["api", parsed.href], { encoding: "utf8", timeout: 30000, maxBuffer: maxOutput, stdio: ["ignore", "pipe", "pipe"] }) }
+      catch (error) { throw new ExternalUnavailableError("Public GitHub quota exhausted and authenticated fallback failed: " + parsed.href + " " + String(error.stderr ?? "").trim().split("\n")[0]) }
+      return JSON.parse(output)
     }
   }
   if (!response.ok) {
     await response.body?.cancel()
-    throw new Error("Primary publisher evidence unavailable: " + parsed.href + " HTTP " + response.status)
+    const message = "Primary publisher evidence unavailable: " + parsed.href + " HTTP " + response.status
+    throw [403, 429].includes(response.status) || response.status >= 500 ? new ExternalUnavailableError(message) : new Error(message)
   }
   const chunks = []; let size = 0
   for await (const chunk of response.body) {
@@ -81,14 +113,14 @@ export async function readPublicPublisherJSON(url, {
   return JSON.parse(Buffer.concat(chunks).toString("utf8"))
 }
 
-export async function fetchPublisherFact(descriptor, { readGitHubJSON } = {}) {
+export async function fetchPublisherFact(descriptor, { readGitHubJSON, retryDelays } = {}) {
   const url = new URL(descriptor.url)
   if (url.protocol !== "https:" || !["api.github.com", "raw.githubusercontent.com", "registry.npmjs.org", "nodejs.org", "secdb.alpinelinux.org", "vuln.go.dev", "go.dev", "proxy.golang.org"].includes(url.hostname) || url.username || url.password || !descriptor.id) {
     throw new Error("Publisher fact must use a supported primary HTTPS source")
   }
   if (url.hostname === "api.github.com") assertPublicGitHubMetadata(url)
   const body = url.hostname === "api.github.com" && readGitHubJSON
-    ? await readGitHubJSON(url.href) : await readPublicPublisherJSON(url.href)
+    ? await readGitHubJSON(url.href) : await readPublicPublisherJSON(url.href, retryDelays ? { retryDelays } : undefined)
   // Use selected publisher facts, not changing download counters or presentation.
   let facts = body
   if (descriptor.kind === "github-advisory") {
@@ -124,7 +156,8 @@ export async function fetchPublisherFact(descriptor, { readGitHubJSON } = {}) {
   return { id: descriptor.id, url: descriptor.url, sha256: publisherFactHash(facts), facts }
 }
 
-export async function collectSourceEvidence(root, descriptors, constraints = []) {
+/** tolerateUnavailable (CI only): record sources that stay unreachable after retries in `unavailable` instead of failing. */
+export async function collectSourceEvidence(root, descriptors, constraints = [], { tolerateUnavailable = false } = {}) {
   root = resolve(root)
   const manifest = JSON.parse(await readFile(resolve(root, "package.json"), "utf8"))
   const node = (await readFile(resolve(root, ".nvmrc"), "utf8")).trim()
@@ -133,18 +166,33 @@ export async function collectSourceEvidence(root, descriptors, constraints = [])
   if (!Array.isArray(descriptors) || !descriptors.length || descriptors.length > 256) throw new Error("Publisher evidence inventory is missing or exceeds its bound")
   const before = await dependencyIdentities(root)
   const audits = {}
+  const unavailable = []
+  const tolerate = (id, error) => {
+    if (!tolerateUnavailable || !(error instanceof ExternalUnavailableError)) throw error
+    console.error(id + " unavailable after retries (CI continues; publication and release fail closed): " + error.message)
+    unavailable.push({ id, reason: error.message })
+  }
   for (const scope of ["full", "production"]) {
     const args = ["audit", ...(scope === "production" ? ["--prod"] : []), "--json", "--registry=https://registry.npmjs.org"]
-    const result = spawnSync("pnpm", args, { cwd: root, encoding: "utf8", timeout: 180000, maxBuffer: maxOutput })
-    if (result.error || ![0, 1].includes(result.status)) throw new Error("Dependency audit unavailable or incomplete: " + scope)
-    audits[scope] = JSON.parse(result.stdout); normalizeAudit(audits[scope], scope)
+    try {
+      audits[scope] = await retryExternal(async () => {
+        const result = spawnSync("pnpm", args, { cwd: root, encoding: "utf8", timeout: 180000, maxBuffer: maxOutput })
+        let parsed = null
+        try { parsed = JSON.parse(result.stdout) } catch { /* reported below */ }
+        // pnpm exits 1 when advisories exist; anything else (or a body without advisories) is a failed registry request.
+        if (result.error || ![0, 1].includes(result.status) || !parsed?.advisories) throw new ExternalUnavailableError("Dependency audit unavailable or incomplete: " + scope)
+        return parsed
+      }, { label: "pnpm audit " + scope })
+      normalizeAudit(audits[scope], scope)
+    } catch (error) { tolerate("audit:" + scope, error); audits[scope] = null }
   }
   const facts = []
   const factsStartedAt = Date.now()
   let factBytes = 0
   for (const descriptor of descriptors) {
-    if (Date.now() - factsStartedAt > 5 * 60000) throw new Error("Publisher collection exceeded its completeness time bound")
-    const fact = await fetchPublisherFact(descriptor)
+    if (Date.now() - factsStartedAt > 10 * 60000) throw new Error("Publisher collection exceeded its completeness time bound")
+    let fact
+    try { fact = await fetchPublisherFact(descriptor) } catch (error) { tolerate(descriptor.id, error); continue }
     factBytes += Buffer.byteLength(JSON.stringify(fact))
     if (factBytes > 64 * 1024 * 1024) throw new Error("Publisher evidence exceeded its total completeness bound")
     facts.push(fact)
@@ -166,14 +214,14 @@ export async function collectSourceEvidence(root, descriptors, constraints = [])
     inputs: after, toolchain: { node, nodeLts: process.release.lts, pnpm },
     auditRegistry: "https://registry.npmjs.org",
     verificationRunId: process.env.GITHUB_RUN_ID ?? null, verificationRunAttempt: process.env.GITHUB_RUN_ATTEMPT ?? null,
-    audits, facts, publisherVersions }
+    audits, facts, unavailable, publisherVersions }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv.length > 3) throw new Error("Usage: node scripts/collect-dependency-evidence.mjs [output.json]")
   const root = fileURLToPath(new URL("..", import.meta.url))
   const record = JSON.parse(await readFile(resolve(root, "docs/dependency-security.json"), "utf8"))
-  const evidence = await collectSourceEvidence(root, record.publisherFacts, record.publisherConstraints)
+  const evidence = await collectSourceEvidence(root, record.publisherFacts, record.publisherConstraints, { tolerateUnavailable: toleratesUnavailable() })
   const output = resolve(process.argv[2] ?? resolve(root, "artifacts/dependency-source.json"))
   await mkdir(dirname(output), { recursive: true })
   await writeFile(output, JSON.stringify(evidence, null, 2) + "\n")

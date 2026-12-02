@@ -1,5 +1,9 @@
 name: dependency-security
 
+# Weekly report on what production runs: the :stable images in GHCR (scanned as published, never
+# rebuilt) and the dependencies of the commit they were built from (the `stable` git tag). Opens or
+# updates one tracking issue while anything blocks or needs attention, and closes it when clean.
+# It never fails on findings; see docs/dependency-security.md.
 on:
   schedule:
     - cron: "23 7 * * 1"
@@ -8,134 +12,68 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: dependency-security
+  cancel-in-progress: false
+
 jobs:
-  source-inventory:
+  stable-report:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm dependency:check
-      - name: Retain inventory and honest readiness status
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: dependency-source-evidence
-          path: |
-            artifacts/dependency-source.json
-            artifacts/dependency-readiness.json
-          if-no-files-found: error
-          retention-days: 7
-
-  packaged-inventory:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    env:
-      GH_TOKEN: ${{ github.token }}
-    strategy:
-      fail-fast: false
-      matrix:
-        app: [cms, renderer, site]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      - name: Inventory actual unpublished application and infrastructure bytes
-        id: verify
-        run: pnpm image:verify ${{ matrix.app }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: dependency-image-${{ matrix.app }}
-          path: ${{ steps.verify.outputs.evidence-path }}
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Retain complete scanner reports and diagnostics after partial failure
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: dependency-diagnostics-${{ matrix.app }}
-          path: |
-            artifacts/siab-verify-*/image-*.json
-            artifacts/siab-verify-*/image-*.log
-          if-no-files-found: ignore
-          retention-days: 7
-
-  exchange-worker:
-    if: github.ref == 'refs/heads/main'
-    needs: [source-inventory]
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: ./.github/actions/setup-ci
-        with:
-          dependencies: "false"
-      - name: Download current-run reviewed scanner publisher evidence
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: dependency-source-evidence
-          path: artifacts/dependency-source
-      - name: Inventory the actual unpublished Exchange worker
-        id: verify
-        run: node scripts/verify-exchange-worker.mjs
-      - name: Retain worker evidence and diagnostics
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: dependency-image-exchange-worker
-          path: |
-            ${{ steps.verify.outputs.artifact-path || 'artifacts/no-worker-evidence' }}/image-*.json
-            ${{ steps.verify.outputs.artifact-path || 'artifacts/no-worker-evidence' }}/*.log
-            ${{ steps.verify.outputs.artifact-path || 'artifacts/no-worker-evidence' }}/worker-runtime-inventory.json
-            ${{ steps.verify.outputs.artifact-path || 'artifacts/no-worker-evidence' }}/worker-dpkg-inventory.txt
-          if-no-files-found: error
-          retention-days: 7
-
-  inventory:
-    if: ${{ always() && github.ref == 'refs/heads/main' }}
-    needs: [source-inventory, packaged-inventory, exchange-worker]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Select the released commit
+        id: stable
+        run: |
+          set -euo pipefail
+          commit=$(git rev-parse 'refs/tags/stable^{commit}')
+          { echo "commit=$commit"; echo "node=$(git show "$commit:.nvmrc")"; } >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version-file: .nvmrc
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: dependency-source-evidence
-          path: artifacts/dependency-source
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: dependency-image-*
-          merge-multiple: true
-          path: artifacts/ci-images
-      - run: node scripts/check-dependency-security.mjs --source-evidence artifacts/dependency-source/dependency-source.json --images artifacts/ci-images
-      - name: Retain current reviewed inventory verdict
+          node-version: ${{ steps.stable.outputs.node }}
+      - name: Scan the :stable images and the released commit's dependencies
+        id: report
+        env:
+          COMMIT: ${{ steps.stable.outputs.commit }}
+        run: node scripts/check-dependency-security.mjs --mode report --candidate "$COMMIT" --registry-tag stable
+      - name: Retain the report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dependency-readiness
-          path: artifacts/dependency-readiness.json
-          if-no-files-found: error
-          retention-days: 7
+          name: dependency-stable-report
+          path: |
+            artifacts/dependency-readiness.json
+            artifacts/dependency-report.md
+            artifacts/dependency-source.json
+            artifacts/dependency-registry-*/*.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Open, update or close the tracking issue
+        env:
+          ATTENTION: ${{ steps.report.outputs.attention }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="Dependency security: production (:stable) needs attention"
+          number=$(gh issue list --state open --search "in:title \"$title\"" --json number,title --jq "map(select(.title == \"$title\")) | first | .number // empty")
+          if (( ATTENTION > 0 )); then
+            { echo "Updated by the weekly [dependency-security run]($RUN_URL). Edit nothing here: the next run replaces this text."; echo
+              head -c 60000 artifacts/dependency-report.md; } > "$RUNNER_TEMP/issue.md"
+            if [[ -n $number ]]; then
+              gh issue edit "$number" --body-file "$RUNNER_TEMP/issue.md"
+              gh issue comment "$number" --body "Still needs attention: $ATTENTION finding(s) in the [weekly scan]($RUN_URL)."
+            else
+              gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md"
+            fi
+          elif [[ -n $number ]]; then
+            gh issue close "$number" --comment "The [weekly scan]($RUN_URL) of :stable found nothing that blocks or needs attention."
+          fi

@@ -33,9 +33,13 @@ small verification records. Neither execution publishes images.
 ## Protection proposal and diagnostic
 
 `ops/github/main-ruleset.json` is an installation proposal, not live protection.
-It targets main, requires PRs, resolved conversations and strict current-base
+It targets main, requires PRs, resolved conversations and passing required
 checks, blocks deletion and force pushes, and has an explicitly empty bypass
-list. Required contexts are the five canonical jobs plus `required-ci`, bound
+list. Branches do not need to be up to date with main before merging
+(`strict_required_status_checks_policy: false`, decided 2026-12-02). Main's own
+CI run still gates publication, and `release.yml` gates `:stable`. The live
+ruleset `main-reviewed-ci` is changed separately by an administrator; until then
+the diagnostic reports `differs`. Required contexts are the five canonical jobs plus `required-ci`, bound
 to GitHub Actions app ID 15368 observed on actual repository checks. The
 aggregate includes every image variant. Zero mandatory GitHub approvals avoids
 inventing an additional human approver; independent agent reviews remain

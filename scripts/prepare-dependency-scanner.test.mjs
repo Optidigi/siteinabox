@@ -42,6 +42,12 @@ test("shared scanner metadata rejects stale, substituted and tampered source/run
   assert.throws(() => assertScannerPublisherEvidence(tampered, policy, identity, now))
   tampered.facts[0].sha256 = publisherFactHash(tampered.facts[0].facts)
   assert.throws(() => assertScannerPublisherEvidence(tampered, policy, identity, now))
+  // CI recorded the metadata as unavailable: the receipt still binds source/run, and setup falls back to pinned digests.
+  const missing = { ...evidence, facts: [] }
+  assert.throws(() => assertScannerPublisherEvidence(missing, policy, identity, now))
+  const unavailable = { ...missing, unavailable: [{ id: "scanner-release", reason: "HTTP 403" }] }
+  assert.equal(assertScannerPublisherEvidence(unavailable, policy, identity, now), null)
+  assert.throws(() => assertScannerPublisherEvidence({ ...unavailable, verificationRunId: "43" }, policy, identity, now))
 })
 
 test("canonical image jobs cannot silently replace a missing receipt with live metadata", async () => {
