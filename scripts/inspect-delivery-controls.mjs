@@ -55,8 +55,6 @@ export async function inspectDeliveryControls() {
     effectiveMainRules: read("/rules/branches/main?per_page=100", true),
     legacyMainProtection: read("/branches/main/protection"),
     actions: read("/actions/permissions"), selectedActions: read("/actions/permissions/selected-actions"),
-    publicationEnvironment: read("/environments/ghcr-publish"),
-    publicationBranches: read("/environments/ghcr-publish/deployment-branch-policies?per_page=100", true),
   }
   await mkdir("artifacts", { recursive: true })
   await writeFile("artifacts/delivery-control-readback.json", JSON.stringify(report, null, 2) + "\n")

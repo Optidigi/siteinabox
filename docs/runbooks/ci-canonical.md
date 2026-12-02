@@ -66,7 +66,7 @@ three-application publisher remains unchanged.
 ## Browser runtime
 
 Browser jobs use the official Playwright Noble image pinned by digest in
-`docs/infrastructure-images.json`. The image version must match the installed
+`ci.yml`. The image version must match the installed
 Playwright package, and the exact governed Node LTS is installed through the
 pinned setup action. Real Chromium rendering and BIND availability are checked
 before CMS verification. PostgreSQL uses its service hostname inside the job

@@ -20,12 +20,25 @@ worker or CMS tunnel, site generation uses the `mock` provider, and every stagin
 
 ## Releasing
 
-1. Merge to `main`. After canonical `ci` passes, `staging-images.yml` copies the verified archives to
-   `ghcr.io/optidigi/siteinabox-<image>-staging`, and staging updates itself within about 10 minutes.
-2. Publish for production as before: `publish-image` with owner approval.
-3. Promote: Optidigi/infra → Actions → **promote** → `siteinabox-cms` (and/or `-renderer`, `-landing`).
-   Promote pins prod to the **approved published** image whose content is identical to what staging runs, and
-   refuses if it isn't published yet. Rollback: Actions → **rollback**.
+Every image is one package, `ghcr.io/optidigi/siteinabox-<image>` (cms, renderer, site, postgres, exchange-worker,
+cloudflared), with three kinds of tags. Optidigi/infra decides which tag each environment follows.
+
+| Tag | Moved by | Followed by |
+|---|---|---|
+| `sha-<full commit>` | `publish-images.yml`, for every green commit on `main` | release and rollback input |
+| `main` | `publish-images.yml`, after each green merge | staging |
+| `stable` | `release.yml` | prod |
+
+1. Merge to `main`. After canonical `ci` passes, `publish-images.yml` pushes the archives CI verified (no
+   rebuild) as `sha-<commit>` and `main`. Staging updates itself within about 10 minutes.
+2. Release: Actions → **release** moves `stable` to the `sha-<commit>` images of current `main`, or of the
+   commit you enter (an older commit is a rollback). Pushing a `v*` tag releases that commit. On weekdays at
+   09:00 UTC it releases by itself when every commit since the last release came from Renovate and CI on it is
+   green. It only re-tags existing images, so prod gets the exact bytes staging ran, and it marks the released
+   commit with the git tag `stable`. Prod follows within about 5 minutes.
+
+There is no separate approval step: CI, the publish checks and the server's health checks with automatic
+rollback are the gates.
 
 Before every prod deploy the server dumps the Postgres database (`_snapshots/`, last 3 kept), then waits for
 the healthchecks and rolls back automatically if they fail.

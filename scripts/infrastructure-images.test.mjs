@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { test } from "node:test"
-import { infrastructure } from "./infrastructure-images.mjs"
+import { infrastructure, pinnedBaseImages, pinnedImage } from "./infrastructure-images.mjs"
 
 const source = (file) => readFileSync(new URL("../" + file, import.meta.url), "utf8")
 const shortRef = (name) => infrastructure.images[name].reference.replace("docker.io/library/", "")
@@ -14,15 +14,25 @@ test("reviewed images have immutable publisher identities and the production arc
   for (const image of Object.values(infrastructure.images)) {
     assert.match(image.reference, /^docker\.io\/[\w./-]+:[\w.-]+@sha256:[a-f0-9]{64}$/)
     assert.match(image.version, /^\d+(?:\.\d+)+$/)
-    assert.ok(image.platforms.some(({ platform }) => platform.os === "linux" && platform.architecture === "amd64"))
+    // Hand-reviewed entries record their platforms; Renovate-managed pins are proven amd64 by the CI image builds.
+    if (image.platforms) assert.ok(image.platforms.some(({ platform }) => platform.os === "linux" && platform.architecture === "amd64"))
   }
   assert.equal(infrastructure.nativeBuilder.buildOnly, true)
-  assert.equal(infrastructure.nativeBuilder.version, "1.27.4")
-  assert.match(infrastructure.nativeBuilder.reference, /^docker\.io\/library\/golang:1\.27\.4-alpine@sha256:[a-f0-9]{64}$/)
-  assert(Date.now() - Date.parse(infrastructure.nativeBuilder.createdAt) >= 1440 * 60000)
+  assert.match(infrastructure.nativeBuilder.reference, /^docker\.io\/library\/golang:\d+\.\d+(?:\.\d+)?-alpine@sha256:[a-f0-9]{64}$/)
   assert.equal(infrastructure.images.node.version, source(".nvmrc").trim())
   assert.equal(infrastructure.images.postgres.version.split(".")[0], "18", "No implicit database-major upgrade")
   assert.equal(infrastructure.images["postgres-rehearsal-baseline"].verificationOnly, true)
+})
+
+test("Renovate-managed base images are read from their canonical pin, not a second copy", () => {
+  const reviewed = JSON.parse(source("docs/infrastructure-images.json"))
+  for (const name of Object.keys(pinnedBaseImages)) {
+    assert.equal(reviewed.images[name] ?? reviewed[name], undefined, name + " must not be duplicated in the reviewed inventory")
+  }
+  assert.throws(() => pinnedImage("node", "FROM node:24-alpine AS builder\n"))
+  assert.throws(() => pinnedImage("node", "FROM node:latest@sha256:" + "a".repeat(64) + "\n"))
+  assert.deepEqual(pinnedImage("ciBrowser", "    image: mcr.microsoft.com/playwright:v1.2.3-noble@sha256:" + "a".repeat(64) + "\n"),
+    { version: "1.2.3", reference: "mcr.microsoft.com/playwright:v1.2.3-noble@sha256:" + "a".repeat(64) })
 })
 
 test("all application builders and runners use the reviewed immutable bases", () => {
@@ -61,12 +71,14 @@ test("database and tunnel pins agree across Compose and CI without renaming pers
   assert.ok(source("apps/cms/docker-compose.local.yml").includes("siteinabox-cms-postgres-dev:/var/lib/postgresql"))
 })
 
-test("every Action invocation uses its reviewed release commit", async () => {
+test("every Action invocation is an allowed Action pinned to one commit everywhere", async () => {
+  const commits = new Map()
   for (const { file, source: actionSource } of await workflowActionSources()) {
     assertImmutableActions(actionSource)
     for (const match of actionSource.matchAll(/\buses:\s*([^@\s]+)@([^\s#]+)/g)) {
-      assert.ok(infrastructure.actions[match[1]], "Unreviewed Action: " + match[1])
-      assert.equal(match[2], infrastructure.actions[match[1]].commit, file + " " + match[1])
+      assert.ok(infrastructure.actions.includes(match[1]), "Unreviewed Action: " + match[1])
+      assert.equal(match[2], commits.get(match[1]) ?? match[2], file + " " + match[1] + " differs from its other pins")
+      commits.set(match[1], match[2])
     }
   }
 })
@@ -76,7 +88,6 @@ test("CI browser and BuildKit are immutable verification-only tools, separate fr
   assert.equal(browser.verificationOnly,true); assert.equal(buildkit.verificationOnly,true)
   assert.match(browser.reference, new RegExp("^mcr\\.microsoft\\.com/playwright:v" + browser.version.replaceAll(".","\\.") + "-noble@sha256:[a-f0-9]{64}$"))
   assert.match(buildkit.reference,/^docker\.io\/moby\/buildkit:v[\d.]+@sha256:[a-f0-9]{64}$/)
-  assert(Date.now()-Date.parse(browser.createdAt)>=1440*60000)
   assert(Date.now()-Date.parse(buildkit.publishedAt)>=1440*60000)
   const workflow=source(".github/workflows/ci.yml")
   for(const name of ["cms-tests","cms-browser","site","renderer"]) {

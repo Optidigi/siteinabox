@@ -20,9 +20,9 @@ bite the next operator.
 
 ## Reviewed images and rehearsal boundary
 
-[Infrastructure identities](../infrastructure-images.json) records the current
-image digests, Action commits and verified target architecture. Literal pins in
-Compose and Dockerfiles must match it. `pnpm infrastructure:check` is read-only.
+Base images are pinned by digest in the Dockerfiles, Compose and CI files that use
+them ([infrastructure identities](../dependency-policy.md#infrastructure-identities));
+every copy must agree. `pnpm infrastructure:check` is read-only.
 The unpublished CMS image smoke also validates cloudflared offline with network
 disabled and rehearses PostgreSQL 18.4 to 18.6 using real migrations and a
 populated fixture on a newly owned verification volume. Retain its runtime,
@@ -367,18 +367,17 @@ unquoted, or strip quotes when reading (the helper in Step 5 does both).
 
 ## Step 3 — Login to GHCR (if image is private) and pull
 
-Record the published digest emitted by the separately approved `publish-image`
-workflow (image `cms`) in the deployment
-environment before pulling:
+Record the digest of the released `ghcr.io/optidigi/siteinabox-cms` image (the
+`sha-<commit>` / `stable` image from [publication](image-publication.md#publish-and-release))
+in the deployment environment before pulling:
 
 ```bash
 SIAB_CMS_IMAGE_DIGEST=sha256:<digest from the successful image workflow>
 ```
 
-Keep the previous digest in the approved change record for rollback. Automatic
-image workflows only verify unpublished images. The [publication workflow](image-publication.md)
-promotes the exact smoke-tested archive after source-bound approval; it does not
-rebuild, publish a mutable `latest` tag or deploy containers.
+Keep the previous digest for rollback. `publish-images` pushes the exact
+smoke-tested archive of each green main commit and `release.yml` moves `stable`;
+neither rebuilds, publishes a mutable `latest` tag or deploys containers.
 
 ```bash
 # Skip if ghcr.io/optidigi/siteinabox-cms is public.
@@ -486,8 +485,7 @@ generic renderer catch-all.
 
 Marketing routes belong to `apps/landing/compose.yml` and must serve both the
 apex and `www` host. Set `SIAB_SITE_IMAGE_DIGEST=sha256:<digest>` to the
-published digest emitted by the separately approved `publish-image` workflow
-(image `site`); never
+digest of the released `siteinabox-site` image; never
 deploy a mutable tag:
 
 ```yaml
@@ -754,7 +752,7 @@ workflows, or images for new generated sites.
 
 Renderer image and stack template:
 
-- Image: `ghcr.io/optidigi/siteinabox-renderer@<approved-sha256-digest>`
+- Image: `ghcr.io/optidigi/siteinabox-renderer@<released-sha256-digest>`
 - Repo compose template: `apps/renderer/compose.yml`
 - VPS compose target:
   `/srv/saas/infra/stacks/siteinabox/apps/renderer/compose.yml`
@@ -766,7 +764,7 @@ NODE_ENV=production
 HOST=0.0.0.0
 PORT=4321
 SIAB_CMS_URL=https://admin.siteinabox.nl
-SIAB_RENDERER_IMAGE_DIGEST=sha256:<digest from the approved publish-image workflow>
+SIAB_RENDERER_IMAGE_DIGEST=sha256:<digest of the released renderer image>
 SIAB_RENDERER_API_TOKEN_FILE=/srv/saas/secrets/siteinabox-renderer-api-token
 CLOUDFLARE_TUNNEL_TOKEN_FILE=/srv/saas/secrets/siteinabox-renderer-tunnel-token
 DATA_DIR=/data-out

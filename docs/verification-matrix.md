@@ -53,8 +53,8 @@ has no path conditions: shared contracts, UI, renderer, governed legal content,
 lockfiles, toolchain and workflow changes all receive consuming-image proof.
 `workflow-path-matrix.json` declares that same producer and all three applications.
 Canonical trusted main runs additionally retain the exact verified TAR archives;
-PR runs retain JSON/raw-scan evidence only. The separately approved publisher
-consumes archives from that same successful exact-source main CI run.
+PR runs retain JSON/raw-scan evidence only. `publish-images` pushes the archives
+from that same successful exact-source main CI run.
 
 Four CMS test partitions execute on independent owned PostgreSQL services, with
 serial file isolation inside each partition. The shared inventory selects every

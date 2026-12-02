@@ -12,5 +12,5 @@ unknown paths therefore retain all consuming-image checks.
 and reintroduced `build-*-image.yml` producers. Actual packaged smoke, scanner,
 source/run/attempt checks remain in the verifier and required-CI policy tests.
 Only trusted main executions retain the verified TAR archives for subsequent
-separately approved publication. PRs retain JSON/raw-scan proof without
+publication by `publish-images`. PRs retain JSON/raw-scan proof without
 publication inputs or registry writes.
