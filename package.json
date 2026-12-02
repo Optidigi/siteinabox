@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.14.0",
+  "packageManager": "pnpm@12.25.1",
   "engines": {
     "node": ">=24.22.3 <25.0.0"
   },
@@ -58,8 +58,8 @@
     "ci:receipts": "node scripts/inspect-ci-evidence.mjs"
   },
   "devDependencies": {
-    "@types/node": "24.19.2",
-    "sass": "1.106.1",
+    "@types/node": "24.19.4",
+    "sass": "1.108.2",
     "yaml": "2.9.1"
   }
 }

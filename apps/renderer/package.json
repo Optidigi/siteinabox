@@ -21,7 +21,7 @@
     "@siteinabox/site-renderer": "workspace:*",
     "@siteinabox/ui": "workspace:*",
     "astro": "7.4.11",
-    "posthog-js": "1.415.2",
+    "posthog-js": "1.455.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "vite": "8.3.5"
@@ -30,7 +30,7 @@
     "@astrojs/check": "0.9.12",
     "@tailwindcss/forms": "^0.5.11",
     "@tailwindcss/vite": "^4.3.3",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "esbuild": "0.28.2",
     "playwright": "1.64.1",
