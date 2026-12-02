@@ -97,7 +97,7 @@ export function validateImageInventory({ image, report, scanner, requiredTypes, 
         paths: [finding.PkgPath || (result.Class === "os-pkgs" ? "os-packages" : result.Target)],
         purl: finding.PkgIdentifier?.PURL ?? null, dataSource: finding.DataSource ?? null,
         severitySource: finding.SeveritySource ?? null, vendorSeverity: finding.VendorSeverity ?? null,
-        references: finding.References ?? [], modifiedAt: finding.LastModifiedDate ?? null })
+        references: finding.References ?? [], modifiedAt: finding.LastModifiedDate ?? null, publishedAt: finding.PublishedDate ?? null })
     }
   }
   const inventory = { packages, findings, unversionedPackages, scannerVersion: scanner.version, imageId: image.imageId }

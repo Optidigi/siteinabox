@@ -22,11 +22,25 @@ export function assertPublicationRiskBoundary(source) {
   }
 }
 
+// :stable may move only after the dependency release gate ran on the same commit, unconditionally except for
+// the scheduled no-op case, and without ignored failures.
+export function assertReleaseGate(source) {
+  const workflow = parseWorkflow(source), steps = workflow.jobs?.release?.steps ?? []
+  const gate = steps.findIndex(step => /^node scripts\/check-dependency-security\.mjs --mode release --candidate "\$COMMIT" --registry-tag /.test(step.run ?? ""))
+  const release = steps.findIndex(step => step.name === "Release")
+  const select = steps.find(step => step.id === "gate-commit")
+  if (gate < 0 || release <= gate || steps[gate].if !== "steps.gate-commit.outputs.run == '1'" || !select ||
+      !/schedule\)[^\n]*\n[\s\S]*run=0/.test(select.run ?? "") || JSON.stringify(workflow).includes("continue-on-error")) {
+    throw new Error("release.yml must run the dependency release gate on the released commit before moving :stable")
+  }
+}
+
 export function checkImageWorkflows() {
   const directory = new URL("../.github/workflows/", import.meta.url)
   if (readdirSync(directory).some(file => /^build-.*-image\.ya?ml$/.test(file))) throw new Error("Duplicate main image producers are forbidden")
   assertCanonicalImageWorkflow(readFileSync(new URL("ci.yml", directory), "utf8"))
   assertPublicationRiskBoundary(readFileSync(new URL("publish-images.yml", directory), "utf8"))
+  assertReleaseGate(readFileSync(new URL("release.yml", directory), "utf8"))
   console.log("Canonical CI owns PR image proof and trusted main archives; publish-images pushes only verified main archives")
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) checkImageWorkflows()

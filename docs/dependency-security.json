@@ -1,8 +1,8 @@
 {
   "schemaVersion": 4,
-  "policy": "production-risk-v2",
+  "policy": "production-risk-v3",
   "reviewOwner": "Optidigi security maintainer",
-  "ownerDecision": "Owner approved production-risk-v2 on 2026-12-01 (replaces v1 of 2026-10-28): moderate/low findings are tracked, not blocking; no high/critical exception granted.",
+  "ownerDecision": "Owner approved production-risk-v3 on 2026-12-02 (replaces v2 of 2026-12-01): CI blocks only known-exploited and critical production/image findings; other high and alias-unresolved findings warn in CI and block the :stable release unless waived (<= 30 days) or published < 7 days ago; dev-only findings never block; publisher constraints keep security floors only. No waiver granted.",
   "publisherFacts": [
     {
       "id": "scanner-release",
@@ -307,12 +307,7 @@
     {
       "package": "next",
       "manifest": "apps/cms/package.json",
-      "specifier": "16.4.6",
-      "version": "16.4.6",
       "minimumQualifiedVersion": "16.4.5",
-      "lockedVersions": [
-        "16.4.6"
-      ],
       "sources": [
         "selected:next"
       ]
@@ -320,12 +315,7 @@
     {
       "package": "react",
       "manifest": "apps/cms/package.json",
-      "specifier": "19.3.1",
-      "version": "19.3.1",
       "minimumQualifiedVersion": "19.3.1",
-      "lockedVersions": [
-        "19.3.1"
-      ],
       "sources": [
         "selected:react"
       ]
@@ -333,12 +323,7 @@
     {
       "package": "react-dom",
       "manifest": "apps/cms/package.json",
-      "specifier": "19.3.1",
-      "version": "19.3.1",
       "minimumQualifiedVersion": "19.3.1",
-      "lockedVersions": [
-        "19.3.1"
-      ],
       "sources": [
         "selected:react-dom"
       ]
@@ -346,12 +331,7 @@
     {
       "package": "payload",
       "manifest": "apps/cms/package.json",
-      "specifier": "3.94.2",
-      "version": "3.94.2",
       "minimumQualifiedVersion": "3.94.2",
-      "lockedVersions": [
-        "3.94.2"
-      ],
       "sources": [
         "selected:payload"
       ]
@@ -359,12 +339,7 @@
     {
       "package": "@payloadcms/next",
       "manifest": "apps/cms/package.json",
-      "specifier": "3.94.2",
-      "version": "3.94.2",
       "minimumQualifiedVersion": "3.94.2",
-      "lockedVersions": [
-        "3.94.2"
-      ],
       "sources": [
         "selected:@payloadcms/next"
       ]
@@ -372,12 +347,7 @@
     {
       "package": "@payloadcms/db-postgres",
       "manifest": "apps/cms/package.json",
-      "specifier": "3.94.2",
-      "version": "3.94.2",
       "minimumQualifiedVersion": "3.94.2",
-      "lockedVersions": [
-        "3.94.2"
-      ],
       "sources": [
         "selected:@payloadcms/db-postgres"
       ]
@@ -385,12 +355,7 @@
     {
       "package": "better-auth",
       "manifest": "apps/cms/package.json",
-      "specifier": "1.7.14",
-      "version": "1.7.14",
       "minimumQualifiedVersion": "1.7.12",
-      "lockedVersions": [
-        "1.7.14"
-      ],
       "sources": [
         "selected:better-auth"
       ]
@@ -398,12 +363,7 @@
     {
       "package": "nodemailer",
       "manifest": "apps/cms/package.json",
-      "specifier": "10.2.1",
-      "version": "10.2.1",
       "minimumQualifiedVersion": "10.1.7",
-      "lockedVersions": [
-        "10.2.1"
-      ],
       "sources": [
         "selected:nodemailer"
       ]
@@ -411,12 +371,7 @@
     {
       "package": "@mastra/core",
       "manifest": "apps/cms/package.json",
-      "specifier": "1.79.0",
-      "version": "1.79.0",
       "minimumQualifiedVersion": "1.78.0",
-      "lockedVersions": [
-        "1.79.0"
-      ],
       "sources": [
         "selected:@mastra/core"
       ]
@@ -424,13 +379,7 @@
     {
       "package": "vite",
       "manifest": "apps/cms/package.json",
-      "specifier": "8.3.5",
-      "version": "8.3.5",
       "minimumQualifiedVersion": "8.3.3",
-      "lockedVersions": [
-        "8.3.5",
-        "8.3.8"
-      ],
       "sources": [
         "selected:vite"
       ]
@@ -438,12 +387,7 @@
     {
       "package": "vitest",
       "manifest": "apps/cms/package.json",
-      "specifier": "5.0.5",
-      "version": "5.0.5",
       "minimumQualifiedVersion": "4.1.11",
-      "lockedVersions": [
-        "5.0.5"
-      ],
       "sources": [
         "selected:vitest"
       ]
@@ -451,12 +395,7 @@
     {
       "package": "@vitest/ui",
       "manifest": "apps/cms/package.json",
-      "specifier": "5.0.5",
-      "version": "5.0.5",
       "minimumQualifiedVersion": "4.1.11",
-      "lockedVersions": [
-        "5.0.5"
-      ],
       "sources": [
         "selected:@vitest/ui"
       ]
@@ -464,12 +403,7 @@
     {
       "package": "astro",
       "manifest": "apps/landing/package.json",
-      "specifier": "7.4.11",
-      "version": "7.4.11",
       "minimumQualifiedVersion": "7.4.7",
-      "lockedVersions": [
-        "7.4.11"
-      ],
       "sources": [
         "selected:astro"
       ]
@@ -478,8 +412,8 @@
   "findings": [],
   "limitations": [
     "Raw scanner/audit findings are retained; current candidate scans and final-source hosted verification remain required.",
-    "Known-exploited findings, high/critical findings with a fix, high/critical/unknown findings without a current exception, and missing required coverage block. Moderate/low findings are tracked, not blocking; tracking is not a safety declaration.",
-    "Records exist only for exceptions (owner, issue, deadline <= 30 days) and not_affected/fixed claims (exact scoped evidence, <= 90 days); keyed by scope + advisory + package.",
+    "Known-exploited findings and critical findings in production or image scope block CI, publication and release. Other high/unknown findings and unresolved alias coverage warn in CI and block the :stable release unless a current waiver covers them or the advisory is under 7 days old. Dev-only (full audit) findings never block. Moderate/low findings are tracked; tracking is not a safety declaration.",
+    "Records exist only for waivers (owner, https issue, expiry <= 30 days) and not_affected/fixed claims (exact scoped evidence, <= 90 days); keyed by scope + advisory + package.",
     "This review record grants no wildcard suppression or automatic exception. Publication, deployment and provider writes require separate task-specific authorization."
   ]
 }

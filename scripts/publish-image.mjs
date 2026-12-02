@@ -81,8 +81,10 @@ export async function verifyPublication() {
     execFileSync("gh", ["run", "download", request.verificationRunId, "--repo", client.repository, "--name", "image-" + image, "--dir", directory], { timeout: 600000, stdio: "inherit" })
     await verifiedArchive(request, verification, image)
   }
-  // Release mode blocks on unresolved high/critical findings and incomplete coverage (rescans the exact archives).
-  await checkDependencySecurity(["--release", "--candidate", request.sha, "--images", directory, "--archive-dir", directory])
+  // Publish mode rescans the exact archives and blocks on known-exploited or critical production/image findings,
+  // failed verification or incomplete coverage, and unavailable external evidence. Other high findings only block
+  // the :stable release (release.yml).
+  await checkDependencySecurity(["--mode", "publish", "--candidate", request.sha, "--images", directory, "--archive-dir", directory])
   console.log("Exact-source CI, every image archive and the dependency release gate verified for " + request.sha)
 }
 
@@ -90,7 +92,7 @@ export async function pushImages() {
   const client = github()
   const { request, verification } = await verifiedRequest(client)
   const readiness = JSON.parse(await readFile("artifacts/dependency-readiness.json", "utf8"))
-  if (readiness.sourceSHA !== request.sha || readiness.releaseCleared !== true) throw new Error("Dependency release gate did not clear this candidate")
+  if (readiness.sourceSHA !== request.sha || readiness.mode !== "publish" || readiness.publicationCleared !== true) throw new Error("Dependency publication gate did not clear this candidate")
   const docker = (args) => execFileSync("docker", args, { encoding: "utf8" })
   const owner = client.repository.split("/")[0].toLowerCase()
   const summary = []

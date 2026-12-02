@@ -47,11 +47,64 @@ env:
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+
+      # ---- siteinabox: dependency release gate (not part of the shared release template) ----
+      # Scans the exact sha-<commit> images in GHCR and the commit's dependencies with current advisory
+      # data, using the policy and waivers on main. Blocks :stable on known-exploited, critical, and
+      # unwaived high or alias-unresolved findings (grace: advisories under 7 days old only warn).
+      # Unreachable external sources fail closed. See docs/dependency-security.md.
+      - name: Select the commit for the dependency release gate
+        id: gate-commit
+        env:
+          INPUT_COMMIT: ${{ inputs.commit }}
+        run: |
+          set -euo pipefail
+          case $GITHUB_EVENT_NAME in
+            schedule) commit=$(git rev-parse origin/main) ;;
+            push) commit=$GITHUB_SHA ;;
+            *) commit=$(git rev-parse "${INPUT_COMMIT:-origin/main}^{commit}") ;;
+          esac
+          run=1
+          if [[ $GITHUB_EVENT_NAME == schedule ]]; then
+            # Skip when the scheduled release step will skip anyway: nothing new, or CI has not published the images yet.
+            [[ $commit != "$(git rev-parse -q --verify 'refs/tags/stable^{commit}' || true)" ]] || run=0
+            repo=${IMAGES%% *}; repo=${repo#ghcr.io/}; tag=${COMMIT_TAG//\{sha\}/$commit}
+            token=$(curl -fsS "https://ghcr.io/token?scope=repository:$repo:pull" | jq -r .token)
+            curl -fsS -o /dev/null -H "Authorization: Bearer $token" -H "Accept: application/vnd.oci.image.index.v1+json,application/vnd.oci.image.manifest.v1+json,application/vnd.docker.distribution.manifest.v2+json" \
+              "https://ghcr.io/v2/$repo/manifests/$tag" || run=0
+          fi
+          { echo "commit=$commit"; echo "run=$run"; echo "node=$(git show "$commit:.nvmrc")"; } >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        if: steps.gate-commit.outputs.run == '1'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.gate-commit.outputs.run == '1'
+        with:
+          node-version: ${{ steps.gate-commit.outputs.node }}
+      - name: Dependency release gate
+        if: steps.gate-commit.outputs.run == '1'
+        timeout-minutes: 20
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ steps.gate-commit.outputs.commit }}
+        run: node scripts/check-dependency-security.mjs --mode release --candidate "$COMMIT" --registry-tag "${COMMIT_TAG//\{sha\}/$COMMIT}"
+      - name: Retain dependency release gate evidence
+        if: always() && steps.gate-commit.outputs.run == '1'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dependency-release-gate
+          path: |
+            artifacts/dependency-readiness.json
+            artifacts/dependency-report.md
+            artifacts/dependency-source.json
+            artifacts/dependency-registry-*/*.json
+          if-no-files-found: ignore
+          retention-days: 90
+      # ---- end of the siteinabox dependency release gate ----
 
       - name: Release
         env:

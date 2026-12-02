@@ -94,8 +94,10 @@ requires:
   completed green; missing, failed, cancelled or skipped work blocks;
 - for each of the six images, archive bytes, source, image, run and attempt that
   match the CI evidence, a passed packaged smoke and publishable build inputs;
-- the dependency release gate (`--release`) over a fresh rescan of all six
-  archives.
+- the dependency publication gate (`--mode publish`) over a fresh rescan of all
+  six archives. It blocks on known-exploited or critical production/image
+  findings, coverage gaps and unreachable external sources. Other high findings
+  only warn here; they block the release to `:stable`.
 
 `node scripts/publish-image.mjs push` then re-checks each archive, loads it,
 checks the loaded image ID against the archive identity and pushes
@@ -110,6 +112,9 @@ moves: it re-tags the `sha-<commit>` manifests of one commit as `:stable` (same
 digests, no rebuild) and moves the git tag `stable`. Run it from Actions for
 current main or a chosen commit (an older commit is a rollback), push a `v*` tag,
 or let the weekday schedule release Renovate-only changes once their CI is green.
+Before re-tagging, its dependency release gate scans the commit's `sha-<commit>`
+images and dependencies (`--mode release`) and blocks on unwaived high findings
+too; see [what blocks where](../dependency-security.md#what-blocks-where).
 See [production server](production-server.md#releasing).
 
 ## Public publisher metadata and quota resets
@@ -122,7 +127,10 @@ Authenticated access can be IP-restricted even when
 [anonymous public access is supported](https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-allowed-ip-addresses-for-your-organization).
 Do not add credentials, switch endpoints/IPs to evade a limit, or replace fresh
 advisory data with cached facts. Missing/invalid reset headers, an excessive wait,
-a second failed request and ordinary permission refusals fail closed.
+a second failed request and ordinary permission refusals fail closed. Network
+errors, timeouts, 5xx and unexplained 429 responses are first retried with
+backoff. Only canonical CI (`SIAB_EXTERNAL_FETCH=warn`) may then continue with a
+warning; publication and release fail closed.
 
 The publication job is bounded to 90 minutes to accommodate that
 provider reset plus archive verification. No freshness, risk or archive

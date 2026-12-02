@@ -1,5 +1,5 @@
 import { canonicalHash } from "./image-artifact.mjs"
-import { evaluateReleaseRisk, reviewedRiskItems, securityFacts } from "./release-risk.mjs"
+import { blockingFor, dependencyModes, evaluateReleaseRisk, reviewedRiskItems, securityFacts } from "./release-risk.mjs"
 import { imageApplications, dependencyImageApplications } from "./image-evidence.mjs"
 import { readWorkerRuntimeEvidence } from "./worker-runtime-evidence.mjs"
 import { createHash } from "node:crypto"
@@ -9,7 +9,7 @@ import { isDeepStrictEqual } from "node:util"
 import { sha256File } from "./image-artifact.mjs"
 import { validateImageInventory, imageInventoryStatus, NativeAnalysisIncompleteError, requiredImageAnalysisTypes } from "./dependency-image-evidence.mjs"
 import { infrastructure } from "./infrastructure-images.mjs"
-import { reviewedDispositions, staleDispositions } from "./dependency-security-policy.mjs"
+import { label, reviewedDispositions, staleDispositions } from "./dependency-security-policy.mjs"
 
 export { dependencyImageApplications } from "./image-evidence.mjs"
 const digest = (value) => createHash("sha256").update(JSON.stringify(value)).digest("hex")
@@ -32,10 +32,11 @@ export function imageReviewFindings(images) {
       version: finding.version, severity: finding.severity === "medium" ? "moderate" : finding.severity, paths: finding.paths },
     { fixedVersion: finding.fixedVersion, source: finding.source, modifiedAt: finding.modifiedAt,
       severitySource: finding.severitySource ?? null, vendorSeverity: finding.vendorSeverity ?? null,
-      sourceStatus: finding.sourceStatus ?? "recorded", dataSource: finding.dataSource ?? null, references: finding.references ?? [] })
+      sourceStatus: finding.sourceStatus ?? "recorded", dataSource: finding.dataSource ?? null, references: finding.references ?? [], publishedAt: finding.publishedAt ?? null })
     for (const item of image.inventory.unversionedPackages) add({ scope, id: "UNVERSIONED_NATIVE_COMPONENT", package: item.name,
       version: "(not-recorded)", severity: "unknown", paths: [item.target] }, { purl: item.purl })
-    if (image.application === "exchange-worker") {
+    // Registry scans (nativeInventory: null) have no native/worker inventory; CI and publication always do.
+    if (image.application === "exchange-worker" && image.nativeInventory !== null) {
       const gaps = image.nativeInventory.workerRuntime?.inventory?.files?.filter(file => file.metadataGap)
       if (!Array.isArray(gaps)) throw new Error("Worker native inventory is missing managed coverage")
       if (gaps.length) add({ scope, id: "WORKER_NATIVE_MAPPING_INCOMPLETE", package: "powershell-module-native-inspection", version: image.scanner.version,
@@ -44,10 +45,12 @@ export function imageReviewFindings(images) {
     if (image.analysisGaps) {
       const paths = [...image.analysisGaps.missingTargets, ...image.analysisGaps.missingTypes.map((type) => "analysis-type:" + type)]
       add({ scope, id: "NATIVE_ANALYSIS_INCOMPLETE", package: "gobinary-inspection", version: image.scanner.version,
-        severity: "unknown", paths }, { files: image.nativeInventory.files.filter((file) => image.analysisGaps.missingTargets.includes(file.path)) })
+        severity: "unknown", paths }, { files: image.nativeInventory?.files.filter((file) => image.analysisGaps.missingTargets.includes(file.path)) ?? [] })
     }
   }
+  const firstPublished = facts => facts.map(fact => fact.publishedAt).filter(value => Number.isFinite(Date.parse(value))).sort((a, b) => Date.parse(a) - Date.parse(b))[0]
   return [...grouped.values()].map(({ facts, ...row }) => ({ ...row, fixAvailable: facts.some(fact => typeof fact.fixedVersion === "string" && fact.fixedVersion.length > 0),
+    ...(firstPublished(facts) ? { publishedAt: firstPublished(facts) } : {}),
     factsHash: canonicalHash(facts.map(securityFacts).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))) })).sort((a, b) => identity(a).localeCompare(identity(b)))
 }
 
@@ -97,15 +100,19 @@ export function nativeReviewFingerprint(image) {
     goTargets: image.nativeInventory.goTargets ?? [], bundledScripts: image.nativeInventory.bundledScripts ?? [], ...(image.nativeInventory.workerRuntime ? { workerRuntime: image.nativeInventory.workerRuntime } : {}) })
 }
 
-export function validateImageReview(record, images, release = false, facts = [], now = Date.now()) {
+/** mode: ci, publish, release or report (see blockingFor). unavailable: evidence ids CI could not fetch. */
+export function validateImageReview(record, images, mode = "ci", facts = [], now = Date.now(), unavailable = new Set()) {
+  if (!dependencyModes.includes(mode)) throw new Error("Unknown dependency gate mode: " + mode)
+  if (mode !== "ci" && unavailable.size) throw new Error("External evidence unavailable (" + mode + " fails closed): " + [...unavailable].join(", "))
   if (!isDeepStrictEqual(images.map(image => image.application).sort(), [...dependencyImageApplications].sort())) throw new Error("Required image coverage is missing")
   const scopes = dependencyImageApplications.map(app => "image:" + app)
-  const rows = reviewedDispositions(record, scopes, new Set(facts.map(fact => fact.id)))
+  const rows = reviewedDispositions(record, scopes, new Set([...facts.map(fact => fact.id), ...unavailable]))
   const inventory = imageReviewFindings(images)
   const stale = staleDispositions(inventory, rows)
-  const items = reviewedRiskItems(inventory, rows, { facts, binding: finding => {
+  const items = reviewedRiskItems(inventory, rows, { facts, allowMissingCatalog: unavailable.has("cisa-kev"), unavailableSources: unavailable, binding: finding => {
     const image = images.find(image => "image:" + image.application === finding.scope)
-    return { scope: finding.scope, platform: "linux/" + image.runtimePlatform.architecture, fingerprint: nativeReviewFingerprint(image) }
+    return { scope: finding.scope, platform: "linux/" + image.runtimePlatform.architecture,
+      fingerprint: image.nativeInventory === null ? canonicalHash({ registryDigest: image.registryDigest }) : nativeReviewFingerprint(image) }
   } })
   const requirements = images.flatMap(image => [
     { id: image.application + ":analysis-coverage", status: image.analysisGaps ? "unknown" : "passed" },
@@ -113,7 +120,7 @@ export function validateImageReview(record, images, release = false, facts = [],
     { id: image.application + ":supported-os", status: image.osEndOfLife === false ? "passed" : "unknown" },
   ])
   const decision = evaluateReleaseRisk({ items, requirements, now })
-  const blocking = release ? decision.blockers : decision.findingBlockers
-  if (blocking.length) throw new Error((release ? "Release" : "CI") + " blocked by image risk/coverage: " + blocking.map(item => item.id + " (" + item.reason + ")").join(", "))
+  const blocking = blockingFor(decision, mode)
+  if (blocking.length) throw new Error(label(mode) + " blocked by image risk/coverage: " + blocking.map(item => item.id + " (" + item.reason + ")").join(", "))
   return { reviewedFindings: inventory.length, staleDispositions: stale, ...decision }
 }

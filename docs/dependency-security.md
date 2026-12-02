@@ -1,35 +1,87 @@
 # Dependency and release security
 
-The owner approved `production-risk-v2` on 2026-12-01. It replaces `production-risk-v1`
-(2026-10-28), which required a version- and text-bound record for every finding and turned CI
-red on every upstream package rebuild or advisory edit. The historical zero-enumeration policy is
-retained in [historical receipts](dependency-security-history.md).
+The owner approved `production-risk-v3` on 2026-12-02. It replaces `production-risk-v2`
+(2026-12-01). Under v2, every new high advisory, including dev-only ones and ones published that
+morning, and every failed fetch of external data turned CI on main red. From 2 November to
+2 December none of those red main runs caught an application bug. v3 keeps CI red for things that must
+never ship and moves the rest of the decision to release time, when `:stable` moves. Older
+policies are in [historical receipts](dependency-security-history.md).
 
-## One decision
+## What blocks where
 
-`scripts/release-risk.mjs` owns the risk decision. Source and image validators
-check evidence, then invoke it. CI fails on finding blockers; publication fails on
-every blocker (findings plus required verification and coverage).
+`scripts/release-risk.mjs` owns the decision. "CI" means pull requests and pushes to main
+(`ci.yml`). "Publication" means `publish-images.yml`, which pushes `:main` (staging). "Release"
+means `release.yml`, which moves `:stable` (production). The weekly report never fails.
 
-| Finding | Effect |
-|---|---|
-| Known-exploited (CISA catalog, matched through advisory aliases), any severity | Blocks |
-| Alias coverage unresolved (known-exploited status cannot be checked) | Blocks |
-| High/critical with a fixed version available | Blocks: upgrade |
-| High/critical/unknown without a fix | Blocks unless a current exception record exists |
-| Moderate/low/info, with or without a fix | Never blocks; reported as `tracked` |
-| Analysis/coverage gaps (native analysis, unversioned components, worker mapping) | Block publication, not CI |
+| What | CI | Publication (`:main`) | Release (`:stable`) |
+|---|---|---|---|
+| Tests, type checks, builds, image smoke, "publish exactly the bytes CI tested" checks | Blocks | Blocks | Uses the bytes published from green CI |
+| Known-exploited finding (CISA catalog, matched through advisory aliases), any severity | Blocks | Blocks | Blocks |
+| Critical finding in production scope or an image, with a fix | Blocks | Blocks | Blocks |
+| Critical finding in production scope or an image, without a fix | Blocks unless waived | Blocks unless waived | Blocks unless waived |
+| Other high or unknown-severity finding, with or without a fix | Warns | Warns | Blocks unless waived |
+| Alias coverage unresolved (known-exploited status cannot be checked) | Warns | Warns | Blocks unless waived |
+| Any of the two rows above, advisory first published less than 7 days ago | Warns | Warns | Warns (grace period) |
+| Dev-only finding (the `full` audit, which includes devDependencies), any severity | Reported | Reported | Reported |
+| Moderate, low or info finding | Tracked | Tracked | Tracked |
+| Image analysis or coverage gap, failed required verification | Reported | Blocks | Blocks |
+| Publisher package below its security floor (`minimumQualifiedVersion`) | Blocks | Blocks | Blocks |
+| External source still unreachable after retries | Warns | Blocks | Blocks |
 
-- An exception record names the owner, a reason, an `https://` issue and a deadline at most
-  30 days after review. It expires; an expired exception blocks again.
-- A `not_affected`/`fixed` claim still needs exact scoped evidence (scope, platform, component
-  fingerprint, advisory semantics) and a review window of at most 90 days.
-- Records are keyed by scope + advisory + package. A package rebuild to a new version, new paths
-  or an edited advisory text does not invalidate a record. Records whose finding disappeared
-  are reported as `staleDispositions` and can be deleted at leisure; they never block.
-- Publisher pins (`role: pin`) are still hash-checked; advisory and monitor facts are inputs,
-  not review triggers.
-- There is no wildcard suppression. No high/critical exception has been granted.
+"Warns" means a warning annotation and a table in the job's step summary. Each finding also
+appears in production scope or under an image, so a dev-only row never hides something that ships.
+
+### Waivers
+
+A waiver is a record in `docs/dependency-security.json` `findings` with state `affected` or
+`under_investigation`, a `reviewOwner`, a `reason`, an `https://` `issue`, and a `deadline` at most
+30 days after `reviewedAt`. It covers a high, unknown or alias-unresolved finding with or without a
+fix, and a critical finding without a fix. It never covers a known-exploited finding or a critical
+finding with a fix. When the deadline passes, the finding blocks release again. Records are keyed
+by scope, advisory and package, so a package rebuild or an advisory text edit keeps the waiver.
+Records whose finding disappeared are reported as `staleDispositions` and never block.
+
+A `not_affected`/`fixed` claim still needs exact scoped evidence (scope, platform, component
+fingerprint, advisory semantics) and a review window of at most 90 days. Release and the weekly
+report scan the published images, which have no native inventory fingerprint, so a claim bound to
+CI evidence does not apply there; use a waiver instead. There is no wildcard suppression, and no
+waiver has been granted.
+
+### Grace period
+
+A high or alias-unresolved finding whose advisory was first published less than 7 days ago
+(pnpm audit `created`, Trivy `PublishedDate`) does not block release yet. The summary shows the
+date from which it will. Findings without a publication date get no grace period.
+
+### Publisher security floors
+
+`publisherConstraints` lists 13 reviewed packages. Every version of each package in the lockfile
+must be at or above its `minimumQualifiedVersion`. The exact specifier and locked version are no
+longer pinned, so Renovate updates above the floor need no edit here. Publisher pins
+(`role: pin`) are still hash-checked; advisory and monitor facts are inputs, not review triggers.
+
+### External sources
+
+Publisher facts, advisory data (`pnpm audit`, GitHub advisories, Go vulnerability records), the
+CISA catalog, the scanner download and its advisory database are retried with backoff. CI sets
+`SIAB_EXTERNAL_FETCH=warn`. If a source is still unreachable in CI, the check continues with a
+warning. Scanner downloads still verify the SHA-256 digests pinned in
+`scripts/dependency-image-evidence.mjs`. Without the CISA catalog, findings are marked
+`knownExploitedUnchecked`. Publication, release and the weekly report fail closed.
+
+### Where each check runs
+
+- `ci.yml`: `pnpm dependency:check` (source audits), the `image-security` job and `required-ci`
+  check in `ci` mode.
+- `publish-images.yml`: `--mode publish` rescans the exact CI archives before pushing `:main`.
+- `release.yml`: a separate "Dependency release gate" step runs before the shared Release step.
+  It runs `--mode release` against the `sha-<commit>` images in GHCR and a fresh audit of that
+  commit, using the policy and waivers on main. On the weekday schedule it skips when nothing is
+  new since the last release or the commit's images are not published yet, because the Release
+  step would skip too.
+- `dependency-security.yml` (weekly): `--mode report` scans the `:stable` images and the commit
+  tagged `stable`. It opens or updates the issue "Dependency security: production (:stable) needs
+  attention" while anything blocks or warns, and closes it when the scan is clean.
 
 Base images are refreshed by Renovate's weekly "reviewed base images" PR and the Alpine security
 floors use `>=`, so upstream fixes arrive without manual pinning.
@@ -69,11 +121,13 @@ pnpm dependency:policy:test
 pnpm dependency:inventory
 pnpm dependency:check
 pnpm dependency:release --images artifacts/candidate-images --archive-dir artifacts/candidate-images
+node scripts/check-dependency-security.mjs --mode report --candidate "$(git rev-parse stable)" --registry-tag stable
 ```
 
-Inventory qualification and release readiness are separate outputs. Release
-requires fresh collection and complete exact-source image evidence; cached
-supplied audits cannot grant clearance. Promotion still requires successful
+Inventory qualification and release readiness are separate outputs. Publication,
+release and report modes require fresh collection and image evidence (CI archives
+or the published images); cached supplied audits cannot grant clearance. Each run
+writes `artifacts/dependency-readiness.json` and `artifacts/dependency-report.md`. Promotion still requires successful
 trusted-main CI and configured owner approval for the selected immutable bytes.
 See [image publication](runbooks/image-publication.md).
 
@@ -208,3 +262,23 @@ Payload 3.94 loads `drizzle-kit` through Node itself, so the CMS standalone outp
 no longer traces it or its esbuild 0.25.12 binary; production does not push or
 generate schemas. The CMS esbuild security rebuild and its publisher fact are
 removed, and the image build fails if an esbuild binary reappears.
+
+## Release-time gate, production-risk-v3, on 2026-12-02
+
+The owner approved the matrix in [What blocks where](#what-blocks-where). From 2 November to
+2 December, none of the red main CI runs caught an application bug. The causes were advisory gates,
+including dev-only advisories, external fetch failures, one CMS image build killed for memory, and
+one intermittent mail-authority browser test. Changes:
+
+- High and alias-unresolved findings warn in CI and block only `release.yml`, unless waived or
+  under the 7-day grace period. Waivers now also cover high findings that have a fix.
+- Dev-only (full audit) findings are reported only.
+- Publisher constraints keep their security floors and drop the exact specifier and lock pins.
+- External sources are retried. CI then continues with a warning, and publication and release fail closed.
+- The weekly workflow scans `:stable` instead of rebuilding and keeps one tracking issue up to date.
+- The CMS image builder may use 12 GB of the 16 GB runner instead of 6 GB. The intermittent
+  mail-authority six-step browser test is retried once, and no other test is.
+
+The required status checks on main no longer need to be up to date with main before merging
+(`ops/github/main-ruleset.json`). Main's own CI run still gates publication. The live ruleset
+change is a separate administrative step; see [protected delivery](runbooks/protected-delivery.md).

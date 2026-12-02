@@ -14,10 +14,13 @@ export function assertScannerPublisherEvidence(evidence, policy, identity, now =
   if (evidence.schemaVersion !== 2 || evidence.sourceDirty !== false || evidence.sourceSHA !== identity.sourceSHA ||
       evidence.verificationRunId !== identity.runId || evidence.verificationRunAttempt !== identity.attempt ||
       evidence.graphHash !== identity.graphHash || evidence.configurationHash !== identity.configurationHash ||
-      !Number.isFinite(age) || age < -300000 || age > 86400000 || fact?.url !== expectedUrl || reviewed?.url !== expectedUrl ||
-      fact?.sha256 !== digest || reviewed?.sha256 !== digest || !Array.isArray(fact?.facts?.assets)) {
+      !Number.isFinite(age) || age < -300000 || age > 86400000 || reviewed?.url !== expectedUrl ||
+      (!fact && !evidence.unavailable?.some(entry => entry.id === "scanner-release")) ||
+      (fact && (fact.url !== expectedUrl || fact.sha256 !== digest || reviewed?.sha256 !== digest || !Array.isArray(fact.facts?.assets)))) {
     throw new Error("Scanner publisher evidence must be current, reviewed and bound to this source/run/attempt")
   }
+  // CI recorded the metadata as unavailable after retries: the scanner setup retries once, then falls back to pins.
+  if (!fact) return null
   return { tag_name: fact.facts.tag, published_at: fact.facts.publishedAt, draft: fact.facts.draft,
     prerelease: fact.facts.prerelease, assets: fact.facts.assets }
 }

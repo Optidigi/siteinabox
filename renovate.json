@@ -11,6 +11,11 @@
       "description": "The CI browser image must carry the same Playwright version as the npm package.",
       "matchPackageNames": ["playwright", "mcr.microsoft.com/playwright"],
       "groupName": "playwright"
+    },
+    {
+      "description": "Hold TypeScript below 7: astro check (apps/landing) does not support TypeScript 7 yet. Remove this rule once Astro supports TypeScript 7.",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
     }
   ]
 }
