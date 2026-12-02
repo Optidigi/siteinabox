@@ -22,12 +22,12 @@ and preserves existing populated test schemas.
 Failures, cancellation, missing results and skipped requirements fail the
 aggregate. All five owned-image records must match the tested source and current
 run/attempt. `required-ci-evidence` retains results and image identities for
-seven days; preserve them in the approved release record before expiry.
+seven days.
 
 PR evidence distinguishes the tested merge commit from the PR head. Main
 publication checks require successful canonical jobs at the exact requested
 main source, including all three matrix contexts and the aggregate. Canonical
-main CI retains archives for approved promotion without rebuilding; PR CI retains
+main CI retains archives for publication without rebuilding; PR CI retains
 small verification records. Neither execution publishes images.
 
 ## Protection proposal and diagnostic
@@ -49,7 +49,7 @@ GITHUB_REPOSITORY=Optidigi/siteinabox pnpm delivery:inspect
 ```
 
 It records ruleset inventory/details, effective main rules, legacy protection,
-Actions containment and publication environment/branch policies under ignored
+and Actions containment under ignored
 `artifacts/delivery-control-readback.json`. It compares requested proposal fields
 while accepting additive server metadata. Missing, differing and unreadable
 controls are distinct. A hidden bypass list is unknown. A 404 may mean hidden
@@ -79,10 +79,6 @@ operation. A Git revert does not revert live settings.
 
 G01 Actions containment remains a separate installed control. Read it back and
 check publisher queues before relevant merges. Keep historical Docker publisher
-actions excluded. Environment reviewer/branch/bypass controls need their own
-installed readback; an omitted bypass API field requires explicit UI evidence.
-The existing publication guard still requires a real configured reviewer's
-approval for the exact fresh run. See [image publication](image-publication.md)
-for that separately approved operation. Source completion authorizes neither
-registry publication, deployment nor provider writes. Keep those gates blocked
-when required approval, control or exact-source evidence is missing.
+actions excluded. Green main CI publishes images to `:main` (staging); production
+follows `:stable`, moved only by `release.yml`. See [image publication](image-publication.md).
+Source completion authorizes no provider writes.

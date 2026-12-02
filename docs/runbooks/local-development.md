@@ -61,7 +61,7 @@ podman run -d \
   -e POSTGRES_PASSWORD=change-me \
   -p 5432:5432 \
   -v siteinabox-cms-postgres-dev:/var/lib/postgresql \
-  "$(node -p 'require("./docs/infrastructure-images.json").images.postgres.reference')"
+  "$(sed -n 's/^FROM \(postgres:[^ ]*\).*/\1/p' ops/postgres/Dockerfile)"
 ```
 
 > **Password note:** The `.env` `DATABASE_URI` must use the password the volume was initialised with (`change-me`). If they diverge you'll get `password authentication failed` — fix by updating `DATABASE_URI` in `.env` to match.

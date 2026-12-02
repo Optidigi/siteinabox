@@ -1,0 +1,69 @@
+name: publish-images
+run-name: Publish images from ci run ${{ github.event.workflow_run.id || inputs.verification_run_id }}
+
+# After canonical CI succeeds on main, push that run's verified image archives (never rebuilt) to
+# ghcr.io/optidigi/siteinabox-<image> as sha-<commit> and main. Staging follows :main; release.yml
+# moves :stable (production) to the sha-<commit> images of one commit. See docs/runbooks/image-publication.md.
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      verification_run_id:
+        description: Successful main ci run whose archives to publish (re-run / backfill; moves :main to that commit)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-images
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERIFICATION_RUN_ID: ${{ github.event.workflow_run.id || inputs.verification_run_id }}
+      SIAB_PUBLIC_METADATA_MAX_WAIT_SECONDS: "3660"
+    steps:
+      - name: Checkout trusted publication policy
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - name: Require exact-source CI, verified archives and the dependency release gate
+        run: node scripts/publish-image.mjs verify
+      - name: Log in to GHCR
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Push verified bytes as sha-<commit> and main without rebuilding
+        run: node scripts/publish-image.mjs push
+      - name: Log out of GHCR
+        if: always()
+        run: docker logout ghcr.io
+      - name: Retain publication evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: published-images
+          path: |
+            artifacts/published-*.json
+            artifacts/dependency-source.json
+            artifacts/dependency-readiness.json
+            artifacts/dependency-rescan-*/*.json
+            docs/dependency-security.json
+          if-no-files-found: error
+          retention-days: 90

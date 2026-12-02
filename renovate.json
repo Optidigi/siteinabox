@@ -3,10 +3,14 @@
   "extends": ["github>Optidigi/renovate-config"],
   "packageRules": [
     {
-      "description": "Base images are pinned twice: in Dockerfiles/Compose/CI and in the reviewed inventory docs/infrastructure-images.json (reference, platform digests, createdAt). Renovate can only change the first, so bundle all of them into one weekly PR; it stays red until the inventory is refreshed in that PR.",
-      "matchDatasources": ["docker"],
-      "groupName": "reviewed base images",
-      "schedule": ["* 0-6 * * 1"]
+      "description": "Base images and the Node.js version move together in one PR (.nvmrc must match the node image). Each is pinned once where it is used; scripts/infrastructure-images.mjs reads the pins from there, so the PR needs no hand-edited inventory and runs on the shared daily schedule.",
+      "matchDatasources": ["docker", "node-version"],
+      "groupName": "base images"
+    },
+    {
+      "description": "The CI browser image must carry the same Playwright version as the npm package.",
+      "matchPackageNames": ["playwright", "mcr.microsoft.com/playwright"],
+      "groupName": "playwright"
     }
   ]
 }

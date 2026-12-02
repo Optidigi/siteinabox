@@ -273,10 +273,13 @@ React/React DOM singleton identity must remain exact across consumers.
 
 ## Infrastructure identities
 
-[The reviewed image and Action inventory](infrastructure-images.json) records
-execution-time versions, immutable publisher digests, Linux platform descriptors
-and official Action release commits. Dockerfiles/Compose/workflows keep literal
-pins; `pnpm infrastructure:check` checks their agreement. It does not authorize a
+Base images (Node, PostgreSQL, Nginx, `docker/dockerfile`, Go builder, CI
+Playwright) and Action commits are pinned once where they are used, by digest or
+commit; Renovate updates them in one daily PR and `scripts/infrastructure-images.mjs`
+reads them from there. [The reviewed inventory](infrastructure-images.json) keeps
+only what Renovate cannot maintain: vendor cloudflared trust facts, the PostgreSQL
+rehearsal baseline, BuildKit and the allowed Actions. `pnpm infrastructure:check`
+checks that every copy of a pin agrees. It does not authorize a
 deployment or attest unexecuted image tests. All six workflows retain their event,
 permission, required-context and publication boundaries.
 

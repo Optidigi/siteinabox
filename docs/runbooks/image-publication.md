@@ -1,10 +1,10 @@
-# Image verification and approved publication
+# Image verification and publication
 
 Canonical `ci.yml` builds and smoke-tests all six owned images on pull
 requests, main pushes and manual verification runs. It uses read-only permissions,
 no registry login and no registry cache exports. Trusted main runs additionally
 retain the verified TAR archives; PR runs retain JSON/raw-scan evidence only. `pnpm publication:check` protects this boundary and tests
-the publication admission policy. The canonical CI image matrix and
+the publication admission checks. The canonical CI image matrix and
 `required-ci` remain required evidence; see
 [protected delivery](protected-delivery.md).
 
@@ -30,8 +30,8 @@ remain in the archive.
 The aggregate and dependency review bind the same six owned image records.
 The vendor PostgreSQL image is a build/rehearsal input, not the production image
 being promoted. Source production Compose requires `SIAB_POSTGRES_IMAGE_DIGEST`
-from an approved owned-image publication; local test Compose retains its vendor
-baseline. Both tunnel services require the approved `SIAB_CLOUDFLARED_IMAGE_DIGEST`.
+from a published owned image; local test Compose retains its vendor
+baseline. Both tunnel services require a published `SIAB_CLOUDFLARED_IMAGE_DIGEST`.
 Updating source Compose does not change an installed production stack.
 
 Each saved archive binds the selected tag (or immutable vendor reference),
@@ -45,13 +45,12 @@ and preserves that proof for offline rescanning. No parent index is invented. Ad
 and records the observed publication image ID separately. The scanner continues
 to report the archive config identity; its output is never rewritten.
 
-The publisher's closed choices are CMS, renderer, site, PostgreSQL and Exchange
-worker, and cloudflared. Choosing one authorizes only that image, while supplementary archives
-from the same exact-source run are rescanned for the complete release assessment.
+Publication always covers all six images of one commit, and the complete
+release assessment rescans every archive from that exact-source run.
 Worker managed/native mapping gaps are concrete blockers, not a clean scan.
 The canonical risk evaluator consumes validated findings and finite coverage
 requirements. Accountable lower-risk tracking and scoped nonaffected evidence
-never replace source/byte/run verification or the configured owner approval.
+never replace source/byte/run verification.
 
 ## Verify
 
@@ -74,9 +73,8 @@ records a null Node runtime marker because it serves through Nginx. Missing or
 mismatched LTS evidence rejects archive admission; older Current-era archives
 must be replaced by verification of a reviewed LTS source before promotion.
 Recheck official support at the actual release/deployment time. Hosted image workflows retain these as immutable Actions
-artifacts for seven days. Download and preserve release evidence through the
-approved release/rollback record; expiring artifacts are not durable release
-evidence. Reverify if an archive expires.
+artifacts for seven days. Publication must happen while they exist; `publish-images`
+retains its own evidence for 90 days. Reverify if an archive expires.
 
 Landing verification accepts a synthetic analytics project token when the
 public build token is unavailable (for example, fork PRs). Its evidence is then
@@ -84,48 +82,35 @@ marked unpublishable. A publishable landing archive must have been built with
 the configured public `POSTHOG_PROJECT_TOKEN`; runtime provider keys never enter
 the image. Changing a build input requires a fresh verified archive.
 
-## Publish one reviewed artifact
+## Publish and release
 
-Prepare the exact source SHA, image, successful canonical main CI run ID,
-archive SHA-256 and local image ID for owner approval. Verify canonical CI at
-that source, dependency/security disposition and applicable release gates.
-Publication does not authorize deployment or provider operations.
+`publish-images.yml` runs after every successful `ci` push run on main (or by
+dispatch with a `verification_run_id`, which also moves `:main` to that commit).
+Before it logs in to the registry, `node scripts/publish-image.mjs verify`
+requires:
 
-Dispatch `publish-image.yml` **on main** with `image` (`cms`, `renderer`,
-`site`, `postgres`, `exchange-worker` or `cloudflared`), `source_sha` (40 hexadecimal characters)
-and `verification_run_id`.
-The run name displays the source/image/run being approved. The protected
-`ghcr-publish` environment must have configured user reviewers, main-only custom
-branch policies and administrator bypass disabled. The owner may be the same
-person who dispatched the run; no additional human publisher is imposed.
-If the API omits the bypass-setting field, verify that setting in the environment
-UI as part of the installed-control gate; its absence is not proof that bypass
-is disabled. The guard independently requires an actual reviewer decision and
-rejects an explicitly enabled bypass setting whenever returned by the API.
+- a successful main `ci.yml` run whose source is an ancestor of main, with every
+  canonical job (all test partitions, all image variants and `required-ci`)
+  completed green; missing, failed, cancelled or skipped work blocks;
+- for each of the six images, archive bytes, source, image, run and attempt that
+  match the CI evidence, a passed packaged smoke and publishable build inputs;
+- the dependency release gate (`--release`) over a fresh rescan of all six
+  archives.
 
-The guard rejects automatic events, branches other than main and every retry.
-It reads installed environment rules and the run's single explicit reviewer
-decision; an administrator bypass or historical decision is insufficient. It
-requires a main ancestor source, one successful canonical main run containing the selected archive,
-every test partition, all other canonical jobs, all three image variants and
-`required-ci` at that exact SHA. Supplemental archives must come from that same
-run and attempt; an unrelated later success or PR merge-ref artifact is rejected. Missing, failed, cancelled or skipped
-work blocks publication. Archive bytes, source, image and verification attempt
-must match the evidence. Inputs never select executable checkout code: the
-publication policy is checked out from the trusted main workflow revision.
+`node scripts/publish-image.mjs push` then re-checks each archive, loads it,
+checks the loaded image ID against the archive identity and pushes
+`ghcr.io/optidigi/siteinabox-<image>:sha-<full-source-sha>` and `:main`. It never
+rebuilds, exports registry caches or deploys. `published-<image>.json` records the
+immutable registry digest and run and is retained for 90 days. The checks run
+from the trusted main workflow revision; inputs never select executable code.
+A re-run pushes the same bytes again and is safe.
 
-Historical standalone archive inputs are deliberately ineligible under this
-canonical route. Existing published digests and separately approved rollback
-using those digests remain unaffected.
-
-After approval, the workflow loads the verified archive, checks its image ID and
-pushes only `ghcr.io/optidigi/siteinabox-<image>:sha-<full-source-sha>`. It does
-not rebuild, update `latest`, export registry caches or deploy. The output
-`published-<image>.json` records the immutable registry digest and publication run
-and is retained for 90 days. Bind deployment approval to this digest. Partial
-registry success is a release exception: inspect existing tags/digests read-only,
-then obtain a fresh exact-operation approval before a new dispatch. Never rerun
-an approved publication attempt or delete a published artifact as routine cleanup.
+Staging follows `:main`. Production follows `:stable`, which only `release.yml`
+moves: it re-tags the `sha-<commit>` manifests of one commit as `:stable` (same
+digests, no rebuild) and moves the git tag `stable`. Run it from Actions for
+current main or a chosen commit (an older commit is a rollback), push a `v*` tag,
+or let the weekday schedule release Renovate-only changes once their CI is green.
+See [production server](production-server.md#releasing).
 
 ## Public publisher metadata and quota resets
 
@@ -139,13 +124,14 @@ Do not add credentials, switch endpoints/IPs to evade a limit, or replace fresh
 advisory data with cached facts. Missing/invalid reset headers, an excessive wait,
 a second failed request and ordinary permission refusals fail closed.
 
-The protected publication job is bounded to 90 minutes to accommodate that
-provider reset plus archive verification. No approval, freshness, risk or archive
+The publication job is bounded to 90 minutes to accommodate that
+provider reset plus archive verification. No freshness, risk or archive
 identity check is skipped while waiting. Other collectors retain the existing
 confirmed-quota authenticated CLI fallback unless this bounded-wait mode is
-explicitly selected. Dispatch each image sequentially: the global publication
-concurrency group has one pending slot, so queuing all images can cancel older
-pending requests. Wait for one publication to finish before starting the next.
+explicitly selected. The publication concurrency group has one pending slot: when
+several merges land quickly, an older pending run is cancelled and the newest
+commit is published. Dispatch `publish-images` with that older run ID if its
+`sha-` images are needed.
 
 ## Bootstrap and installed controls
 
