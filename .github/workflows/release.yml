@@ -6,14 +6,22 @@ name: release
 #
 #   Actions → release                 release current main
 #   Actions → release, commit=<sha>   release that commit (an older one = rollback)
-#   git push origin v1.2.3            release the tagged commit
+#   git push origin v1.2.3            release the tagged commit (must be on main)
 #   weekdays 10:00                    release main by itself, but only when every commit since the last
 #                                     release came from Renovate and CI on it is green
+#
+# siteinabox: a dependency release gate runs before the Release step; it must pass on the exact commit
+# and the Release step retags only the image digests the gate scanned. Emergency rollback past the gate:
+# Actions → release, commit=<sha>, override_reason=<why> (see docs/runbooks/image-publication.md).
 on:
   workflow_dispatch:
     inputs:
       commit:
         description: Commit to release (empty = current main; an older commit rolls back)
+        required: false
+        default: ""
+      override_reason:
+        description: Emergency only. Releases even if the dependency gate finds blockers (logged with your name). Leave empty normally.
         required: false
         default: ""
   push:
@@ -49,51 +57,99 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # Policy, scripts and workflow logic come from main, also for tag pushes (the tag only selects the commit).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: main
           fetch-depth: 0
+
+      - name: Select the commit and decide whether to release
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_COMMIT: ${{ inputs.commit }}
+        run: |
+          set -euo pipefail
+          say() { echo "$*" | tee -a "$GITHUB_STEP_SUMMARY"; }
+          renovate='29139614+renovate[bot]@users.noreply.github.com'
+          release=0
+
+          case $GITHUB_EVENT_NAME in
+            schedule) auto=1; commit=$(git rev-parse origin/main) ;;
+            push) auto=0; commit=$GITHUB_SHA ;;
+            *) auto=0; commit=$(git rev-parse "${INPUT_COMMIT:-origin/main}^{commit}") ;;
+          esac
+          git merge-base --is-ancestor "$commit" origin/main || { say "${commit:0:7} is not on main: refusing to release it."; exit 1; }
+          prev=$(git rev-parse -q --verify 'refs/tags/stable^{commit}' || true)
+
+          eligible() {
+            ((auto)) || return 0
+            [[ -n $prev ]] || { say "No release yet: the first one is manual."; return 1; }
+            [[ $prev != "$commit" ]] || { say "Nothing new since the last release (${prev:0:7})."; return 1; }
+            git merge-base --is-ancestor "$prev" "$commit" || { say "main does not contain the last release: release by hand."; return 1; }
+            others=$(git log --format='%ae' "$prev..$commit" | grep -vxF "$renovate" || true)
+            [[ -z $others ]] || { say "Not only Renovate updates since ${prev:0:7}: release by hand."; return 1; }
+            if [[ -n $MANUAL_PATHS ]] && git diff --name-only "$prev" "$commit" | grep -qE "$MANUAL_PATHS"; then
+              say "Changes under MANUAL_PATHS since ${prev:0:7}: release by hand."; return 1
+            fi
+            # Every check on the commit must have finished green (this release job and the weekly report excluded).
+            not_green=$(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$commit/check-runs" \
+              --jq ".check_runs[] | select(.name != \"$GITHUB_JOB\" and .name != \"stable-report\") | select(.status != \"completed\" or (.conclusion | IN(\"success\",\"skipped\",\"neutral\") | not)) | .name")
+            [[ -z $not_green ]] || { say "CI on ${commit:0:7} is not green yet: $(tr '\n' ' ' <<<"$not_green")"; return 1; }
+          }
+          if eligible; then release=1; fi
+          { echo "commit=$commit"; echo "auto=$auto"; echo "release=$release"; echo "node=$(git show "$commit:.nvmrc")"; } >> "$GITHUB_OUTPUT"
 
       # ---- siteinabox: dependency release gate (not part of the shared release template) ----
       # Scans the exact sha-<commit> images in GHCR and the commit's dependencies with current advisory
       # data, using the policy and waivers on main. Blocks :stable on known-exploited, critical, and
       # unwaived high or alias-unresolved findings (grace: advisories under 7 days old only warn).
-      # Unreachable external sources fail closed. See docs/dependency-security.md.
-      - name: Select the commit for the dependency release gate
-        id: gate-commit
-        env:
-          INPUT_COMMIT: ${{ inputs.commit }}
-        run: |
-          set -euo pipefail
-          case $GITHUB_EVENT_NAME in
-            schedule) commit=$(git rev-parse origin/main) ;;
-            push) commit=$GITHUB_SHA ;;
-            *) commit=$(git rev-parse "${INPUT_COMMIT:-origin/main}^{commit}") ;;
-          esac
-          run=1
-          if [[ $GITHUB_EVENT_NAME == schedule ]]; then
-            # Skip when the scheduled release step will skip anyway: nothing new, or CI has not published the images yet.
-            [[ $commit != "$(git rev-parse -q --verify 'refs/tags/stable^{commit}' || true)" ]] || run=0
-            repo=${IMAGES%% *}; repo=${repo#ghcr.io/}; tag=${COMMIT_TAG//\{sha\}/$commit}
-            token=$(curl -fsS "https://ghcr.io/token?scope=repository:$repo:pull" | jq -r .token)
-            curl -fsS -o /dev/null -H "Authorization: Bearer $token" -H "Accept: application/vnd.oci.image.index.v1+json,application/vnd.oci.image.manifest.v1+json,application/vnd.docker.distribution.manifest.v2+json" \
-              "https://ghcr.io/v2/$repo/manifests/$tag" || run=0
-          fi
-          { echo "commit=$commit"; echo "run=$run"; echo "node=$(git show "$commit:.nvmrc")"; } >> "$GITHUB_OUTPUT"
+      # Unreachable external sources fail closed. Scheduled runs that the gate blocks end with a warning
+      # and release nothing; manual and tag runs fail. See docs/dependency-security.md.
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-        if: steps.gate-commit.outputs.run == '1'
+        if: steps.select.outputs.release == '1'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        if: steps.gate-commit.outputs.run == '1'
+        if: steps.select.outputs.release == '1'
         with:
-          node-version: ${{ steps.gate-commit.outputs.node }}
+          node-version: ${{ steps.select.outputs.node }}
       - name: Dependency release gate
-        if: steps.gate-commit.outputs.run == '1'
+        id: gate
+        if: steps.select.outputs.release == '1'
         timeout-minutes: 20
         env:
           GH_TOKEN: ${{ github.token }}
-          COMMIT: ${{ steps.gate-commit.outputs.commit }}
-        run: node scripts/check-dependency-security.mjs --mode release --candidate "$COMMIT" --registry-tag "${COMMIT_TAG//\{sha\}/$COMMIT}"
+          COMMIT: ${{ steps.select.outputs.commit }}
+          AUTO: ${{ steps.select.outputs.auto }}
+          OVERRIDE_REASON: ${{ github.event_name == 'workflow_dispatch' && inputs.override_reason || '' }}
+        run: |
+          set -uo pipefail
+          status=0
+          node scripts/check-dependency-security.mjs --mode release --candidate "$COMMIT" --registry-tag "${COMMIT_TAG//\{sha\}/$COMMIT}" || status=$?
+          passed=0
+          if ((status == 0)); then
+            passed=1
+          elif [[ $GITHUB_EVENT_NAME == workflow_dispatch && -n ${OVERRIDE_REASON//[[:space:]]/} ]]; then
+            # Break-glass (manual runs only): release despite the findings above, leaving a record.
+            reason=$(tr '\r\n' '  ' <<<"$OVERRIDE_REASON")
+            echo "::warning title=Dependency release gate overridden::$GITHUB_ACTOR released ${COMMIT:0:7} despite the gate: $reason"
+            { echo "## Dependency release gate OVERRIDDEN"; echo; echo "- Actor: $GITHUB_ACTOR"; echo "- Commit: $COMMIT"; echo "- Reason: $reason"
+              echo "- Findings: see the gate output above and the dependency-release-gate artifact"; } >> "$GITHUB_STEP_SUMMARY"
+            node scripts/check-dependency-security.mjs --mode report --candidate "$COMMIT" --registry-tag "${COMMIT_TAG//\{sha\}/$COMMIT}" || exit 1
+            passed=1
+          elif ((AUTO)); then
+            echo "::warning title=Dependency release gate::Scheduled release of ${COMMIT:0:7} skipped: the dependency gate blocked it (see the summary)."
+            echo "Scheduled release skipped: the dependency release gate blocked ${COMMIT:0:7}." >> "$GITHUB_STEP_SUMMARY"
+          else
+            exit "$status"
+          fi
+          if ((passed)); then
+            # The digests the gate scanned; the Release step retags exactly these.
+            jq -r '.imageEvidence[].registryDigest' artifacts/dependency-readiness.json > "$RUNNER_TEMP/gate-digests"
+            [[ $(wc -l < "$RUNNER_TEMP/gate-digests") -gt 0 ]] || exit 1
+          fi
+          { echo "passed=$passed"; echo "commit=$COMMIT"; echo "digests=$RUNNER_TEMP/gate-digests"; } >> "$GITHUB_OUTPUT"
       - name: Retain dependency release gate evidence
-        if: always() && steps.gate-commit.outputs.run == '1'
+        if: always() && steps.select.outputs.release == '1'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dependency-release-gate
@@ -107,35 +163,18 @@ jobs:
       # ---- end of the siteinabox dependency release gate ----
 
       - name: Release
+        if: steps.select.outputs.release == '1' && steps.gate.outputs.passed == '1'
         env:
           GH_TOKEN: ${{ github.token }}
-          INPUT_COMMIT: ${{ inputs.commit }}
+          COMMIT: ${{ steps.select.outputs.commit }}
+          AUTO: ${{ steps.select.outputs.auto }}
+          GATE_RAN: ${{ steps.gate.outputs.passed }}
+          GATE_COMMIT: ${{ steps.gate.outputs.commit }}
+          GATE_DIGESTS: ${{ steps.gate.outputs.digests }}
         run: |
           set -euo pipefail
           say() { echo "$*" | tee -a "$GITHUB_STEP_SUMMARY"; }
-          renovate='29139614+renovate[bot]@users.noreply.github.com'
-
-          case $GITHUB_EVENT_NAME in
-            schedule) auto=1; commit=$(git rev-parse origin/main) ;;
-            push) auto=0; commit=$GITHUB_SHA ;;
-            *) auto=0; commit=$(git rev-parse "${INPUT_COMMIT:-origin/main}^{commit}") ;;
-          esac
-          prev=$(git rev-parse -q --verify 'refs/tags/stable^{commit}' || true)
-
-          if ((auto)); then
-            [[ -n $prev ]] || { say "No release yet: the first one is manual."; exit 0; }
-            [[ $prev != "$commit" ]] || { say "Nothing new since the last release (${prev:0:7})."; exit 0; }
-            git merge-base --is-ancestor "$prev" "$commit" || { say "main does not contain the last release: release by hand."; exit 0; }
-            others=$(git log --format='%ae' "$prev..$commit" | grep -vxF "$renovate" || true)
-            [[ -z $others ]] || { say "Not only Renovate updates since ${prev:0:7}: release by hand."; exit 0; }
-            if [[ -n $MANUAL_PATHS ]] && git diff --name-only "$prev" "$commit" | grep -qE "$MANUAL_PATHS"; then
-              say "Changes under MANUAL_PATHS since ${prev:0:7}: release by hand."; exit 0
-            fi
-            # Every check on the commit must have finished green (this release job itself excluded).
-            not_green=$(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$commit/check-runs" \
-              --jq ".check_runs[] | select(.name != \"$GITHUB_JOB\") | select(.status != \"completed\" or (.conclusion | IN(\"success\",\"skipped\",\"neutral\") | not)) | .name")
-            [[ -z $not_green ]] || { say "CI on ${commit:0:7} is not green yet: $(tr '\n' ' ' <<<"$not_green")"; exit 0; }
-          fi
+          commit=$COMMIT; auto=$AUTO
 
           # Re-tag in the registry (no rebuild; the digest stays identical, which the server relies on).
           tag=${COMMIT_TAG//\{sha\}/$commit}
@@ -150,6 +189,11 @@ jobs:
             echo "$token" > "m/$i.token"
             echo "$image@$(grep -i '^docker-content-digest:' "m/$i.h" | cut -d' ' -f2 | tr -d '\r')" >> released
           done
+          # siteinabox: retag only what the dependency gate passed, for this commit, at the digests it scanned.
+          [[ $GATE_RAN == 1 && $GATE_COMMIT == "$commit" ]] || { say "The dependency release gate did not pass on ${commit:0:7}: not releasing."; exit 1; }
+          if ! diff <(sort "$GATE_DIGESTS") <(sort released) >/dev/null; then
+            say "Image digests changed since the dependency gate scanned them: not releasing."; diff <(sort "$GATE_DIGESTS") <(sort released) || true; exit 1
+          fi
           i=0
           for image in $IMAGES; do
             i=$((i+1)); repo=${image#ghcr.io/}

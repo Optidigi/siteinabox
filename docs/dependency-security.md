@@ -27,9 +27,16 @@ means `release.yml`, which moves `:stable` (production). The weekly report never
 | Image analysis or coverage gap, failed required verification | Reported | Blocks | Blocks |
 | Publisher package below its security floor (`minimumQualifiedVersion`) | Blocks | Blocks | Blocks |
 | External source still unreachable after retries | Warns | Blocks | Blocks |
+| Exception: scanner or its advisory database cannot be downloaded after retries | Blocks | Blocks | Blocks |
 
 "Warns" means a warning annotation and a table in the job's step summary. Each finding also
 appears in production scope or under an image, so a dev-only row never hides something that ships.
+One caveat: if `pnpm audit --prod` is unreachable in CI, production findings appear only as
+dev-only warnings for that run. Publication runs a fresh audit and still catches them.
+
+CI fails if the scanner or its advisory database can't be downloaded after retries, because an
+image scan without them is worthless. The scanner download falls back to its pinned digests only
+when GitHub's release information is unavailable.
 
 ### Waivers
 
@@ -74,11 +81,21 @@ warning. Scanner downloads still verify the SHA-256 digests pinned in
 - `ci.yml`: `pnpm dependency:check` (source audits), the `image-security` job and `required-ci`
   check in `ci` mode.
 - `publish-images.yml`: `--mode publish` rescans the exact CI archives before pushing `:main`.
-- `release.yml`: a separate "Dependency release gate" step runs before the shared Release step.
-  It runs `--mode release` against the `sha-<commit>` images in GHCR and a fresh audit of that
-  commit, using the policy and waivers on main. On the weekday schedule it skips when nothing is
-  new since the last release or the commit's images are not published yet, because the Release
-  step would skip too.
+- `release.yml`: checks out main and selects the commit. That commit must be on main. On the
+  weekday schedule, it releases only when every commit since the last release came from Renovate,
+  nothing is under `MANUAL_PATHS`, and CI on the commit is green. Then the "Dependency release
+  gate" step runs `--mode release` against the `sha-<commit>` images in GHCR and a fresh audit of
+  that commit, using the policy and waivers on main. The Release step runs only if the gate passed
+  on that exact commit. It retags only the image digests the gate scanned and aborts if a tag now
+  points elsewhere. When the gate blocks a scheduled run, the run ends with a warning and releases
+  nothing. Manual and tag runs fail.
+- Tag pushes (`v*`): GitHub runs the `release.yml` from the tagged commit. A tag on a commit made
+  before this gate existed therefore runs the old, ungated workflow. Release by Actions →
+  release, commit=<sha>, rather than by tagging old commits.
+- Emergency rollback: Actions → release with `commit` and `override_reason`. The gate still runs
+  and reports, but does not block. The reason, actor and findings go to the step summary and a
+  warning. The override exists only for manual runs, never for the schedule or tag pushes. See
+  [image publication](runbooks/image-publication.md#emergency-rollback-past-the-dependency-gate).
 - `dependency-security.yml` (weekly): `--mode report` scans the `:stable` images and the commit
   tagged `stable`. It opens or updates the issue "Dependency security: production (:stable) needs
   attention" while anything blocks or warns, and closes it when the scan is clean.

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { mkdtemp } from "node:fs/promises"
+import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { chromium } from "playwright"
@@ -226,7 +226,7 @@ const effects = () => ({
   enrollments: 0,
   otpSubmissions: 0,
 })
-async function completeSixStepFlow() {
+async function completeSixStepFlow(attempt) {
   const root = await mkdtemp(join(tmpdir(), "siab-bootstrap-browser-")),
     store = new WorkerStore(root, Buffer.alloc(32, 1), Buffer.alloc(32, 2)),
     seen = effects()
@@ -240,6 +240,7 @@ async function completeSixStepFlow() {
     try {
       return await realRun(name, ...args)
     } catch (e) {
+      if (e.code === "WORKER_SECURITY_BLOCKED") attempt.securityBlocked = true
       console.error({
         step,
         error: e.message.split("\n").slice(0, 5).join(" "),
@@ -264,16 +265,20 @@ async function completeSixStepFlow() {
     assert.deepEqual(seen, after)
   } finally {
     await driver.close()
+    await rm(root, { recursive: true, force: true })
   }
 }
-// Known intermittent CI failure (consent_application occasionally reports WORKER_SECURITY_BLOCKED on a
-// loaded runner): retry this one test once, from a fresh store and browser. Other tests are not retried.
+// Known intermittent CI failure: consent_application occasionally reports WORKER_SECURITY_BLOCKED on a
+// loaded runner. Only that error is retried, once, from a fresh store and browser; any other failure, and
+// every other test, fails immediately.
 test("actual browser controller completes the six-step offline flow and persists privileged changes once", async (t) => {
+  const first = {}
   try {
-    await completeSixStepFlow()
+    await completeSixStepFlow(first)
   } catch (error) {
-    t.diagnostic("first attempt failed, retrying once: " + error.message.split("\n")[0])
-    await completeSixStepFlow()
+    if (!first.securityBlocked) throw error
+    t.diagnostic("WORKER_SECURITY_BLOCKED on the first attempt; retrying once")
+    await completeSixStepFlow({})
   }
 })
 test("denied authority and wrong selected editor fail before a privileged save", async () => {

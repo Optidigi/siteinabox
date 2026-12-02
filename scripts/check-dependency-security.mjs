@@ -60,7 +60,12 @@ export async function checkDependencySecurity(args = process.argv.slice(2)) {
       throw new Error("Source advisory evidence belongs to another hosted run or attempt")
     }
     if (strict && (evidence.sourceDirty || execFileSync("git", ["status", "--porcelain"], { cwd: root, encoding: "utf8" }).trim())) throw new Error("Release evidence requires a clean exact-source checkout")
-    validatePublisherConstraints(record, evidence.publisherVersions)
+    // A report (weekly, or a break-glass rollback record) lists an unmet floor instead of stopping.
+    let floorWarning = null
+    try { validatePublisherConstraints(record, evidence.publisherVersions) } catch (error) {
+      if (mode !== "report") throw error
+      floorWarning = { id: "publisher-security-floor", reason: error.message }
+    }
     if (!options["source-evidence"]) {
       await mkdir(resolve(root, "artifacts"), { recursive: true })
       await writeFile(resolve(root, "artifacts/dependency-source.json"), JSON.stringify(evidence, null, 2) + "\n")
@@ -87,13 +92,13 @@ export async function checkDependencySecurity(args = process.argv.slice(2)) {
       imageEvidence: imageEvidence?.map((image) => ({ application: image.application, imageId: image.imageId, archiveSha256: image.archiveSha256,
         reportSha256: image.reportSha256, nativeInventorySha256: image.nativeInventorySha256, registryDigest: image.registryDigest, scanner: image.scanner })) ?? null,
       unavailable, warnings: [...source.warnings, ...(images?.warnings ?? [])],
-      blockers: [...source.blockers, ...(images?.blockers ?? [])],
+      blockers: [...(floorWarning ? [floorWarning] : []), ...source.blockers, ...(images?.blockers ?? [])],
       publicationCleared: strict, // reaching this point in publish/release mode means nothing blocked publication
       releaseCleared: strict && !source.releaseBlocked && !images.releaseBlocked,
       limitation: options.images ? "Current reviewed inventory; unresolved findings still block release" : "Source inventory only; no native/OS or release clearance" }
     const output = resolve(root, "artifacts/dependency-readiness.json")
     await mkdir(dirname(output), { recursive: true }); await writeFile(output, JSON.stringify(result, null, 2) + "\n")
-    await summarizeDependencyResult(root, result, source, images)
+    await summarizeDependencyResult(root, result, floorWarning ? { ...source, requirementBlockers: [floorWarning, ...source.requirementBlockers] } : source, images)
     const attention = result.blockers.length + result.warnings.length
     if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, "attention=" + attention + "\n")
     if (mode === "report") console.log("Dependency report for " + sourceSHA + ": " + attention + " finding(s) block or need attention; see artifacts/dependency-report.md")
@@ -122,7 +127,7 @@ export function dependencyResultMarkdown(result, source, images) {
     "Dev-only (full audit) findings are reported and never block.", ""]
   const body = [
     ...table("Blocks everywhere", all("findingBlockers")),
-    ...table("Blocks publication and release (verification or coverage)", all("requirementBlockers")),
+    ...table("Blocks publication and release (verification, coverage or security floor)", all("requirementBlockers")),
     ...table("Warning now; blocks release", releaseOnly.filter(item => !item.graceEnds)),
     ...table("Warning; inside the 7-day grace period", releaseOnly.filter(item => item.graceEnds)),
     ...table("External evidence unavailable (CI continues; publication and release fail closed)", all("warnings").filter(external)),

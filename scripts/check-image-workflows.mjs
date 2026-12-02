@@ -22,17 +22,32 @@ export function assertPublicationRiskBoundary(source) {
   }
 }
 
-// :stable may move only after the dependency release gate ran on the same commit, unconditionally except for
-// the scheduled no-op case, and without ignored failures.
+// :stable may move only after the dependency release gate passed on the same commit, using main's policy,
+// and only to the image digests the gate scanned. Scheduled no-ops never reach the gate; a break-glass
+// override exists only for manual runs; nothing is conditional on a registry probe or an ignored failure.
 export function assertReleaseGate(source) {
   const workflow = parseWorkflow(source), steps = workflow.jobs?.release?.steps ?? []
-  const gate = steps.findIndex(step => /^node scripts\/check-dependency-security\.mjs --mode release --candidate "\$COMMIT" --registry-tag /.test(step.run ?? ""))
-  const release = steps.findIndex(step => step.name === "Release")
-  const select = steps.find(step => step.id === "gate-commit")
-  if (gate < 0 || release <= gate || steps[gate].if !== "steps.gate-commit.outputs.run == '1'" || !select ||
-      !/schedule\)[^\n]*\n[\s\S]*run=0/.test(select.run ?? "") || JSON.stringify(workflow).includes("continue-on-error")) {
-    throw new Error("release.yml must run the dependency release gate on the released commit before moving :stable")
-  }
+  const fail = reason => { throw new Error("release.yml dependency release gate: " + reason) }
+  const index = predicate => steps.findIndex(predicate)
+  const checkout = steps[index(step => step.uses?.startsWith("actions/checkout@"))]
+  const selectAt = index(step => step.id === "select"), gateAt = index(step => step.id === "gate"), releaseAt = index(step => step.name === "Release")
+  const select = steps[selectAt], gate = steps[gateAt], release = steps[releaseAt]
+  if (checkout?.with?.ref !== "main") fail("policy and scripts must come from main, also for tag pushes")
+  if (!select || !gate || !release || !(selectAt < gateAt && gateAt < releaseAt)) fail("select, gate and Release steps must run in that order")
+  if (!/git merge-base --is-ancestor "\$commit" origin\/main \|\| \{[^\n]*exit 1; \}/.test(select.run ?? "")) fail("the released commit must be on main")
+  if (/ghcr\.io\/v2|\brun=0\b/.test(select.run ?? "")) fail("a registry probe must not decide whether the gate runs")
+  if (!/not_green=[\s\S]*\.name != \\"stable-report\\"/.test(select.run ?? "")) fail("the weekly report must not hold back releases")
+  if (gate.if !== "steps.select.outputs.release == '1'" || !/node scripts\/check-dependency-security\.mjs --mode release --candidate "\$COMMIT" --registry-tag /.test(gate.run ?? "")) fail("the gate must run for every release decision")
+  if (gate.env?.OVERRIDE_REASON !== "${{ github.event_name == 'workflow_dispatch' && inputs.override_reason || '' }}" ||
+      !/elif \[\[ \$GITHUB_EVENT_NAME == workflow_dispatch && -n \$\{OVERRIDE_REASON/.test(gate.run ?? "")) fail("the override is for manual runs only, passed through env")
+  if (!/elif \(\(AUTO\)\); then[\s\S]*else\s+exit "\$status"/.test(gate.run ?? "")) fail("manual and tag runs must fail when the gate blocks")
+  if (!String(release.if ?? "").includes("steps.gate.outputs.passed == '1'") || release.env?.GATE_RAN !== "${{ steps.gate.outputs.passed }}" ||
+      release.env?.GATE_COMMIT !== "${{ steps.gate.outputs.commit }}" || release.env?.GATE_DIGESTS !== "${{ steps.gate.outputs.digests }}") fail("Release must consume the gate's verdict, commit and digests")
+  const run = release.run ?? "", retag = run.indexOf("manifests/stable")
+  const check = run.indexOf('[[ $GATE_RAN == 1 && $GATE_COMMIT == "$commit" ]] || {'), digests = run.search(/if ! diff <\(sort "\$GATE_DIGESTS"\) <\(sort released\) >\/dev\/null; then\n[^\n]*exit 1\n/)
+  if (check < 0 || digests < 0 || retag < 0 || check > retag || digests > retag) fail("Release must verify the gate's commit and digests before retagging")
+  for (const step of [select, gate, release]) if (/\$\{\{/.test(step.run ?? "")) fail("inputs reach scripts through env only")
+  if (JSON.stringify(workflow).includes("continue-on-error")) fail("failures cannot be ignored")
 }
 
 export function checkImageWorkflows() {

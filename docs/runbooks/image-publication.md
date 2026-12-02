@@ -114,8 +114,24 @@ current main or a chosen commit (an older commit is a rollback), push a `v*` tag
 or let the weekday schedule release Renovate-only changes once their CI is green.
 Before re-tagging, its dependency release gate scans the commit's `sha-<commit>`
 images and dependencies (`--mode release`) and blocks on unwaived high findings
-too; see [what blocks where](../dependency-security.md#what-blocks-where).
+too; see [what blocks where](../dependency-security.md#what-blocks-where). The
+Release step retags only the digests the gate scanned. A `v*` tag runs the
+workflow file of the tagged commit, so tagging a commit from before the gate
+releases it ungated; use Actions → release instead.
 See [production server](production-server.md#releasing).
+
+### Emergency rollback past the dependency gate
+
+A rollback to an older commit can fail the gate on today's advisories or
+security floors. If production must roll back anyway:
+
+1. Actions → release → Run workflow, with `commit` set to the commit to restore.
+2. Set `override_reason` to why, including the incident or issue link.
+
+The gate still scans and reports. It doesn't block. Your name, the reason and the
+findings are written to the run summary, a warning annotation and the
+`dependency-release-gate` artifact. Then fix forward or add waivers. The override
+is ignored on scheduled runs and tag pushes.
 
 ## Public publisher metadata and quota resets
 
